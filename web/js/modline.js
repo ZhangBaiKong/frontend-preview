@@ -25,7 +25,11 @@ window.FPModLine = (function () {
     var btnAdd = document.getElementById('btnAddMod');
     if (btnAdd) {
       btnAdd.addEventListener('click', function () {
-        FPModal.open();
+        if (_isSending) {
+        alert('请等待当前修改处理完成');
+        return;
+      }
+      FPModal.open();
       });
     }
 

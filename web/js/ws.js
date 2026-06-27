@@ -1,27 +1,41 @@
-ï»¿/* ============================================
-   WebSocket å®¢æˆ·ç«¯ â€” è¿æ¥ MCP Server
+/* ============================================
+   WebSocket ¿Í»§¶Ë ¡ª Á¬½Ó MCP Server
+   ×Ô¶¯ÖØÁ¬£¨3s ¼ä¸ô£¬×î¶à 5 ´Î£©¡¢Á¬½Ó×´Ì¬Ö¸Ê¾
    ============================================ */
 window.FPWS = (function () {
   var _ws = null;
   var _handlers = {};
   var _reconnectTimer = null;
-  var _reconnectDelay = 2000;
+  var _reconnectDelay = 3000;
+  var _reconnectAttempts = 0;
+  var _maxReconnects = 5;
+  var _intentionalClose = false;
 
   function _connect() {
+    // file:// Ğ­ÒéÏÂ²»Á¬½Ó WS
+    if (!location.host) {
+      console.warn('[FPWS] file:// Ä£Ê½£¬Ìø¹ı WebSocket Á¬½Ó');
+      _updateStatus('offline');
+      return;
+    }
+
     var protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     var url = protocol + '//' + location.host;
 
     try {
       _ws = new WebSocket(url);
     } catch (e) {
-      console.warn('[FPWS] WebSocket åˆ›å»ºå¤±è´¥:', e);
+      console.warn('[FPWS] WebSocket ´´½¨Ê§°Ü:', e);
       _scheduleReconnect();
       return;
     }
 
+    _updateStatus('connecting');
+
     _ws.onopen = function () {
-      console.log('[FPWS] å·²è¿æ¥');
-      _updateStatus(true);
+      console.log('[FPWS] ÒÑÁ¬½Ó');
+      _reconnectAttempts = 0;
+      _updateStatus('connected');
       _emit('open');
     };
 
@@ -30,73 +44,156 @@ window.FPWS = (function () {
         var msg = JSON.parse(evt.data);
         _emit(msg.type, msg.payload);
       } catch (e) {
-        console.warn('[FPWS] æ¶ˆæ¯è§£æå¤±è´¥:', evt.data);
+        console.warn('[FPWS] ÏûÏ¢½âÎöÊ§°Ü:', evt.data);
       }
     };
 
     _ws.onclose = function () {
-      console.log('[FPWS] è¿æ¥å…³é—­');
-      _updateStatus(false);
+      console.log('[FPWS] Á¬½Ó¹Ø±Õ');
+      _updateStatus('disconnected');
       _emit('close');
-      _scheduleReconnect();
+      if (!_intentionalClose) {
+        _scheduleReconnect();
+      }
     };
 
     _ws.onerror = function (err) {
-      console.warn('[FPWS] è¿æ¥é”™è¯¯');
+      console.warn('[FPWS] Á¬½Ó´íÎó');
       _emit('error', err);
     };
   }
 
   function _scheduleReconnect() {
     if (_reconnectTimer) return;
+    if (_reconnectAttempts >= _maxReconnects) {
+      console.warn('[FPWS] ÒÑ´ï×î´óÖØÁ¬´ÎÊı (' + _maxReconnects + ')£¬Í£Ö¹ÖØÁ¬');
+      _updateStatus('failed');
+      _emit('reconnect_failed');
+      return;
+    }
+
+    _reconnectAttempts++;
+    _updateStatus('reconnecting');
+    console.log('[FPWS] ' + _reconnectDelay / 1000 + 's ºóÖØÁ¬ (µÚ ' + _reconnectAttempts + ' ´Î)');
+
     _reconnectTimer = setTimeout(function () {
       _reconnectTimer = null;
       _connect();
     }, _reconnectDelay);
   }
 
-  function _updateStatus(connected) {
+  function _updateStatus(status) {
     var el = document.getElementById('wsStatus');
     if (!el) return;
-    el.classList.toggle('connected', connected);
-    el.title = connected ? 'WebSocket å·²è¿æ¥' : 'WebSocket æœªè¿æ¥';
+
+    // Çå³ıËùÓĞ×´Ì¬Àà
+    el.classList.remove('connected', 'reconnecting', 'disconnected', 'failed');
+
+    switch (status) {
+      case 'connected':
+        el.classList.add('connected');
+        el.title = 'WebSocket ÒÑÁ¬½Ó';
+        break;
+      case 'connecting':
+      case 'reconnecting':
+        el.classList.add('reconnecting');
+        el.title = 'WebSocket ÖØÁ¬ÖĞ...';
+        break;
+      case 'disconnected':
+        el.classList.add('disconnected');
+        el.title = 'WebSocket Î´Á¬½Ó';
+        break;
+      case 'failed':
+        el.classList.add('failed');
+        el.title = 'ÎŞ·¨Á¬½Óµ½·şÎñÆ÷£¬ÇëÈ·±£ MCP Server ÒÑÆô¶¯';
+        break;
+      case 'offline':
+        el.title = 'file:// Ä£Ê½£¬WebSocket ²»¿ÉÓÃ';
+        break;
+    }
+
+    // È«¾ÖÁ¬½ÓÊ§°ÜÌáÊ¾
+    _updateConnectionBanner(status);
+  }
+
+  /* ---- Á¬½ÓÊ§°ÜÈ«ÆÁÌáÊ¾ ---- */
+  var _banner = null;
+
+  function _updateConnectionBanner(status) {
+    if (status === 'failed') {
+      if (!_banner) {
+        _banner = document.createElement('div');
+        _banner.className = 'ws-banner';
+        _banner.innerHTML = '<div class="ws-banner-icon">?</div>'
+          + '<div class="ws-banner-text">ÎŞ·¨Á¬½Óµ½·şÎñÆ÷</div>'
+          + '<div class="ws-banner-hint">ÇëÈ·±£ MCP Server ÒÑÆô¶¯ (<code>npm start</code>)</div>'
+          + '<button class="ws-banner-btn" id="wsBannerRetry">ÖØĞÂÁ¬½Ó</button>';
+        document.body.appendChild(_banner);
+        document.getElementById('wsBannerRetry').addEventListener('click', function () {
+          _reconnectAttempts = 0;
+          _removeBanner();
+          _connect();
+        });
+        // µ­Èë
+        requestAnimationFrame(function () { _banner.classList.add('visible'); });
+      }
+    } else {
+      _removeBanner();
+    }
+  }
+
+  function _removeBanner() {
+    if (_banner) {
+      _banner.remove();
+      _banner = null;
+    }
   }
 
   function _emit(type, data) {
     var list = _handlers[type];
     if (!list) return;
-    list.forEach(function (fn) { fn(data); });
+    for (var i = 0; i < list.length; i++) {
+      try { list[i](data); } catch (e) { console.error('[FPWS] handler error:', e); }
+    }
   }
 
   return {
-    /** å¯åŠ¨è¿æ¥ */
-    connect: function () { _connect(); },
+    /** Æô¶¯Á¬½Ó */
+    connect: function () { _intentionalClose = false; _connect(); },
 
-    /** å‘é€æ¶ˆæ¯ */
+    /** ·¢ËÍÏûÏ¢ */
     send: function (type, payload) {
       if (!_ws || _ws.readyState !== WebSocket.OPEN) {
-        console.warn('[FPWS] æœªè¿æ¥ï¼Œæ— æ³•å‘é€');
+        console.warn('[FPWS] Î´Á¬½Ó£¬ÎŞ·¨·¢ËÍ');
         return false;
       }
       _ws.send(JSON.stringify({ type: type, payload: payload }));
       return true;
     },
 
-    /** ç›‘å¬æ¶ˆæ¯ç±»å‹ */
+    /** ¼àÌıÏûÏ¢ÀàĞÍ */
     on: function (type, fn) {
       if (!_handlers[type]) _handlers[type] = [];
       _handlers[type].push(fn);
     },
 
-    /** ç§»é™¤ç›‘å¬ */
+    /** ÒÆ³ı¼àÌı */
     off: function (type, fn) {
       if (!_handlers[type]) return;
       _handlers[type] = _handlers[type].filter(function (f) { return f !== fn; });
     },
 
-    /** è·å–è¿æ¥çŠ¶æ€ */
+    /** »ñÈ¡Á¬½Ó×´Ì¬ */
     isConnected: function () {
       return _ws && _ws.readyState === WebSocket.OPEN;
+    },
+
+    /** ÊÖ¶¯ÖØÖÃÖØÁ¬ */
+    resetReconnect: function () {
+      _reconnectAttempts = 0;
+      _intentionalClose = false;
+      _removeBanner();
+      if (_reconnectTimer) { clearTimeout(_reconnectTimer); _reconnectTimer = null; }
     }
   };
 })();

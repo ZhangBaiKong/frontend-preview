@@ -190,6 +190,11 @@
 .modtag:hover .modtag-card {
   border-color: var(--text-muted);
   background: var(--bg-elevated);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.modtag:hover {
+  transform: translateY(-2px);
 }
 
 /* É¾³ý°´Å¥ */

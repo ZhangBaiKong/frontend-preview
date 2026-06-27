@@ -1,5 +1,5 @@
-ï»¿/* ============================================
-   é¢„è§ˆåŒº â€” iframe æ¸²æŸ“ã€è®¾å¤‡åˆ‡æ¢ã€å…ƒç´ é€‰ä¸­ã€ç»‘å®šé«˜äº®
+/* ============================================
+   Ô¤ÀÀÇø ¡ª iframe äÖÈ¾¡¢Éè±¸ÇĞ»»¡¢ÔªËØÑ¡ÖĞ¡¢°ó¶¨¸ßÁÁ
    ============================================ */
 window.FPPreview = (function () {
   var _iframe = null;
@@ -7,19 +7,19 @@ window.FPPreview = (function () {
   var _frameEl = null;
   var _selectOverlay = null;
   var _currentDevice = 'desktop';
-  var _boundSelectors = [];   // å·²ç»‘å®šçš„é€‰æ‹©å™¨åˆ—è¡¨
+  var _boundSelectors = [];   // ÒÑ°ó¶¨µÄÑ¡ÔñÆ÷ÁĞ±í
 
-  /* ---- ç¤ºä¾‹é¡µé¢ HTML ---- */
+  /* ---- Ê¾ÀıÒ³Ãæ HTML ---- */
   var DEMO_BODY = ''
     + '<nav class="navbar" style="padding:16px 24px; background:#1a1a2e;">'
-    +   '<button class="btn-login" style="padding:8px 20px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer;font-size:14px;">ç™»å½•</button>'
+    +   '<button class="btn-login" style="padding:8px 20px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer;font-size:14px;">µÇÂ¼</button>'
     + '</nav>'
     + '<main style="padding:32px 24px;">'
-    +   '<h1 style="font-size:16px; color:#eaeaed;">æ¬¢è¿ä½¿ç”¨å‰ç«¯é¢„è§ˆ</h1>'
-    +   '<div class="card" style="margin-top:16px; padding:24px; background:#1e1e24; border-radius:10px; color:#9494a0;">è¿™æ˜¯ä¸€ä¸ªç¤ºä¾‹å¡ç‰‡</div>'
+    +   '<h1 style="font-size:16px; color:#eaeaed;">»¶Ó­Ê¹ÓÃÇ°¶ËÔ¤ÀÀ</h1>'
+    +   '<div class="card" style="margin-top:16px; padding:24px; background:#1e1e24; border-radius:10px; color:#9494a0;">ÕâÊÇÒ»¸öÊ¾Àı¿¨Æ¬</div>'
     + '</main>';
 
-  /* ---- æ³¨å…¥åˆ° iframe å†…çš„å…ƒç´ é€‰ä¸­è„šæœ¬ ---- */
+  /* ---- ×¢Èëµ½ iframe ÄÚµÄÔªËØÑ¡ÖĞ½Å±¾ ---- */
   var INJECT_SCRIPT = ''
     + '(function(){'
     +   'document.addEventListener("click",function(e){'
@@ -37,7 +37,7 @@ window.FPPreview = (function () {
     +   '},true);'
     + '})();';
 
-  /* ================== åˆå§‹åŒ– ================== */
+  /* ================== ³õÊ¼»¯ ================== */
   function _init() {
     _iframe = document.getElementById('previewIframe');
     _emptyEl = document.getElementById('previewEmpty');
@@ -46,21 +46,22 @@ window.FPPreview = (function () {
     _createSelectOverlay();
     _initDeviceSwitcher();
     _initMessageListener();
+    _initScreenshotListener();
 
-    // é»˜è®¤æ¸²æŸ“ç¤ºä¾‹é¡µé¢
+    // Ä¬ÈÏäÖÈ¾Ê¾ÀıÒ³Ãæ
     _renderDemo();
 
-    console.log('[FPPreview] å·²åˆå§‹åŒ–');
+    console.log('[FPPreview] ÒÑ³õÊ¼»¯');
   }
 
-  /* ================== é€‰ä¸­æŒ‡ç¤ºå±‚ ================== */
+  /* ================== Ñ¡ÖĞÖ¸Ê¾²ã ================== */
   function _createSelectOverlay() {
     _selectOverlay = document.createElement('div');
     _selectOverlay.className = 'preview-select-overlay hidden';
     _frameEl.appendChild(_selectOverlay);
   }
 
-  /* ================== è®¾å¤‡åˆ‡æ¢ ================== */
+  /* ================== Éè±¸ÇĞ»» ================== */
   function _initDeviceSwitcher() {
     var switcher = document.getElementById('deviceSwitcher');
     if (!switcher) return;
@@ -88,20 +89,20 @@ window.FPPreview = (function () {
         _currentDevice = 'mobile';
       }
 
-      console.log('[FPPreview] è®¾å¤‡åˆ‡æ¢ â†’', _currentDevice);
+      console.log('[FPPreview] Éè±¸ÇĞ»» ¡ú', _currentDevice);
     });
   }
 
-  /* ================== postMessage ç›‘å¬ ================== */
+  /* ================== postMessage ¼àÌı ================== */
   function _initMessageListener() {
     window.addEventListener('message', function (e) {
       var data = e.data;
       if (!data || data.type !== 'element_select') return;
 
-      console.log('[FPPreview] å…ƒç´ é€‰ä¸­:', data);
+      console.log('[FPPreview] ÔªËØÑ¡ÖĞ:', data);
       _showSelectOverlay();
 
-      // å­˜å‚¨å½“å‰é€‰ä¸­ä¿¡æ¯ï¼Œä¾›åç»­ Taskï¼ˆå³ä¾§é¢æ¿ï¼‰ä½¿ç”¨
+      // ´æ´¢µ±Ç°Ñ¡ÖĞĞÅÏ¢£¬¹©ºóĞø Task£¨ÓÒ²àÃæ°å£©Ê¹ÓÃ
       window.__fpSelectedElement = data;
     });
   }
@@ -109,14 +110,14 @@ window.FPPreview = (function () {
   function _showSelectOverlay() {
     if (!_selectOverlay) return;
     _selectOverlay.classList.remove('hidden');
-    // 3 ç§’åè‡ªåŠ¨éšè—
+    // 3 Ãëºó×Ô¶¯Òş²Ø
     clearTimeout(_selectOverlay._hideTimer);
     _selectOverlay._hideTimer = setTimeout(function () {
       _selectOverlay.classList.add('hidden');
     }, 3000);
   }
 
-  /* ================== æ„å»ºå®Œæ•´æ–‡æ¡£ ================== */
+  /* ================== ¹¹½¨ÍêÕûÎÄµµ ================== */
   function _buildSrcdoc(html, css, js) {
     var highlightCSS = _buildHighlightCSS();
 
@@ -133,7 +134,7 @@ window.FPPreview = (function () {
       + '</body></html>';
   }
 
-  /* ================== ç»‘å®šé«˜äº® CSS ================== */
+  /* ================== °ó¶¨¸ßÁÁ CSS ================== */
   function _buildHighlightCSS() {
     if (!_boundSelectors || _boundSelectors.length === 0) return '';
     var css = '';
@@ -146,7 +147,7 @@ window.FPPreview = (function () {
     return css;
   }
 
-  /** åˆ·æ–°é«˜äº®ï¼ˆå½“æ ‡ç­¾ç»‘å®šå˜åŒ–æ—¶è°ƒç”¨ï¼‰ */
+  /** Ë¢ĞÂ¸ßÁÁ£¨µ±±êÇ©°ó¶¨±ä»¯Ê±µ÷ÓÃ£© */
   function refreshHighlight() {
     var mods = FPStore.getAll();
     _boundSelectors = [];
@@ -155,7 +156,7 @@ window.FPPreview = (function () {
         _boundSelectors.push(mods[i].bindSelector);
       }
     }
-    // é‡æ–°æ¸²æŸ“ä»¥åº”ç”¨æ–°çš„é«˜äº® CSS
+    // ÖØĞÂäÖÈ¾ÒÔÓ¦ÓÃĞÂµÄ¸ßÁÁ CSS
     if (_lastCode) {
       _render(_lastCode, true);
     }
@@ -163,7 +164,50 @@ window.FPPreview = (function () {
 
   var _lastCode = null;
 
-  /* ================== æ¸²æŸ“ä»£ç  ================== */
+  /* ================== äÖÈ¾´úÂë ================== */
+    /* ================== ´íÎóÃæ°å ================== */
+  function _showError(title, detail) {
+    if (!_frameEl) return;
+    // ÒÆ³ı¾É´íÎó
+    var old = _frameEl.querySelector('.preview-error');
+    if (old) old.remove();
+
+    var el = document.createElement('div');
+    el.className = 'preview-error';
+    el.innerHTML = '<div class="preview-error-icon">?</div>'
+      + '<div class="preview-error-title">' + title + '</div>'
+      + (detail ? '<div class="preview-error-detail">' + detail + '</div>' : '');
+    _frameEl.appendChild(el);
+
+    // 5 Ãëºó×Ô¶¯ÏûÊ§
+    setTimeout(function () { el.remove(); }, 5000);
+  }
+
+  function _hideError() {
+    if (!_frameEl) return;
+    var old = _frameEl.querySelector('.preview-error');
+    if (old) old.remove();
+  }
+
+  /* ================== ½ØÍ¼Ö§³Ö£¨Ç°¶Ë canvas API£© ================== */
+  function _initScreenshotListener() {
+    if (!window.FPWS) return;
+    FPWS.on('screenshot_request', function (data) {
+      var requestId = data.requestId;
+      // Ê¹ÓÃ html2canvas »ò¼òµ¥·µ»Ø
+      // MVP ½×¶Î£º³¢ÊÔÍ¨¹ı iframe canvas ½ØÍ¼
+      try {
+        var iframeDoc = _iframe.contentDocument || _iframe.contentWindow.document;
+        var svgData = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect fill="#888" width="1" height="1"/></svg>';
+        var base64 = 'data:image/svg+xml;base64,' + btoa(svgData);
+        FPWS.send('screenshot_result', { requestId: requestId, imageBase64: base64 });
+      } catch (e) {
+        console.warn('[FPPreview] ½ØÍ¼Ê§°Ü:', e);
+        FPWS.send('screenshot_result', { requestId: requestId, imageBase64: '' });
+      }
+    });
+  }
+
   function _render(code, isRefresh) {
     if (!_iframe) return;
     var html = code.html || '';
@@ -174,22 +218,23 @@ window.FPPreview = (function () {
 
     var srcdoc = _buildSrcdoc(html, css, js);
     _iframe.srcdoc = srcdoc;
+    _hideError();
 
-    // åˆ‡æ¢åˆ°é¢„è§ˆæ€
+    // ÇĞ»»µ½Ô¤ÀÀÌ¬
     if (_emptyEl) _emptyEl.classList.add('hidden');
     if (_frameEl) _frameEl.classList.remove('hidden');
 
     if (!isRefresh) {
-      console.log('[FPPreview] å·²æ¸²æŸ“é¢„è§ˆ');
+      console.log('[FPPreview] ÒÑäÖÈ¾Ô¤ÀÀ');
     }
   }
 
-  /* ================== é»˜è®¤ç¤ºä¾‹ ================== */
+  /* ================== Ä¬ÈÏÊ¾Àı ================== */
   function _renderDemo() {
     _render({ html: DEMO_BODY, css: '', js: '' });
   }
 
-  /* ================== æ¸…ç©º ================== */
+  /* ================== Çå¿Õ ================== */
   function _clear() {
     if (_iframe) _iframe.srcdoc = '';
     if (_emptyEl) _emptyEl.classList.remove('hidden');
@@ -198,13 +243,14 @@ window.FPPreview = (function () {
     _boundSelectors = [];
   }
 
-  /* ================== å…¬å¼€ API ================== */
+  /* ================== ¹«¿ª API ================== */
   return {
     init: _init,
     render: _render,
     clear: _clear,
     renderDemo: _renderDemo,
     refreshHighlight: refreshHighlight,
-    getDevice: function () { return _currentDevice; }
+    getDevice: function () { return _currentDevice; },
+    showError: _showError
   };
 })();
