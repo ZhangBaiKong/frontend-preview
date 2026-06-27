@@ -27,7 +27,12 @@
       FPStore.updateMod(data.id, { status: data.status });
     });
 
-    // ---- 初始化示例标签 ----
+    // 当 store 变化时刷新预览区的绑定高亮
+    FPStore.subscribe(function () {
+      FPPreview.refreshHighlight();
+    });
+
+    // 加载示例标签
     _loadSampleMods();
 
     console.log('[App] 所有模块已初始化');
