@@ -11,6 +11,8 @@
     FPWS.connect();
     FPPreview.init();
     FPPanel.init();
+    FPModal.init();
+    FPInlineEdit.init();
     FPModLine.init();
 
     // 监听服务端推送的预览代码

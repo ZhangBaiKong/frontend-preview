@@ -6,8 +6,8 @@ window.FPModLine = (function () {
   var _countEl = null;
 
   /* ---- 拖拽状态 ---- */
-  var _dragIdx = -1;    // 被拖拽标签的下标
-  var _dropIdx = -1;    // 放置目标下标
+  var _dragIdx = -1;
+  var _dropIdx = -1;
 
   /* ================== 初始化 ================== */
   function init() {
@@ -17,12 +17,11 @@ window.FPModLine = (function () {
     // 订阅 store 变更 → 重新渲染
     FPStore.subscribe(render);
 
-    // 添加按钮
+    // 添加按钮 → 打开弹窗
     var btnAdd = document.getElementById('btnAddMod');
     if (btnAdd) {
       btnAdd.addEventListener('click', function () {
-        console.log('[FPModLine] 添加修改 — 弹窗将在 Task 3 实现');
-        FPStore.addMod({ label: '新修改' });
+        FPModal.open();
       });
     }
 
@@ -32,7 +31,7 @@ window.FPModLine = (function () {
       btnSend.addEventListener('click', _handleSend);
     }
 
-    // 事件委托：删除按钮 + 标签点击
+    // 事件委托：删除 + 标签点击
     if (_track) {
       _track.addEventListener('click', _onTrackClick);
     }
@@ -71,14 +70,39 @@ window.FPModLine = (function () {
     var removeBtn = e.target.closest('.modtag-remove');
     if (removeBtn) {
       var tag = removeBtn.closest('.modtag');
-      if (tag) FPStore.removeMod(tag.dataset.id);
+      if (tag) _handleDelete(tag.dataset.id);
       return;
     }
 
-    // 标签点击（内联编辑，Task 3 实现）
+    // 标签卡片点击 → 打开内联编辑
     var modtag = e.target.closest('.modtag');
-    if (modtag) {
-      console.log('[FPModLine] 标签点击，内联编辑将在 Task 3 实现 —', modtag.dataset.id);
+    if (modtag && !e.target.closest('.modtag-remove')) {
+      FPInlineEdit.open(modtag.dataset.id, modtag);
+    }
+  }
+
+  /* ================== 删除确认 ================== */
+  function _handleDelete(id) {
+    var mod = FPStore.getById(id);
+    if (!mod) return;
+
+    // pending / processing / sent / reverted → 直接删除
+    if (mod.status !== FPStore.STATUS.APPLIED) {
+      FPStore.removeMod(id);
+      return;
+    }
+
+    // applied 状态 → 确认
+    var mods = FPStore.getAll();
+    var idx = -1;
+    for (var i = 0; i < mods.length; i++) {
+      if (mods[i].id === id) { idx = i; break; }
+    }
+    var stepNum = idx + 1;
+    var msg = '第 ' + stepNum + ' 步「' + mod.label + '」已应用，删除将回退此修改。确定？';
+
+    if (window.confirm(msg)) {
+      FPStore.removeMod(id);
     }
   }
 
@@ -92,7 +116,6 @@ window.FPModLine = (function () {
       _dragIdx = _tagIndex(tag);
       tag.classList.add('modtag--dragging');
       e.dataTransfer.effectAllowed = 'move';
-      // Firefox 需要 setData
       e.dataTransfer.setData('text/plain', tag.dataset.id);
     });
 
@@ -103,13 +126,11 @@ window.FPModLine = (function () {
       var target = e.target.closest('.modtag');
       if (!target || target.classList.contains('modtag--dragging')) return;
 
-      // 计算放置位置：鼠标在目标左半边 → 前，右半边 → 后
       var rect = target.getBoundingClientRect();
       var midX = rect.left + rect.width / 2;
       var idx = _tagIndex(target);
       _dropIdx = (e.clientX < midX) ? idx : idx + 1;
 
-      // 推移效果：给目标位置添加占位样式
       _clearDropIndicators();
       target.classList.add('modtag--drop-left');
     });
@@ -124,7 +145,6 @@ window.FPModLine = (function () {
       _clearDropIndicators();
 
       if (_dragIdx >= 0 && _dropIdx >= 0 && _dragIdx !== _dropIdx) {
-        // 因为拖走后原位已空，如果 dropIdx > dragIdx 需要减 1
         var adjustedTo = (_dropIdx > _dragIdx) ? _dropIdx - 1 : _dropIdx;
         FPStore.reorderMods(_dragIdx, adjustedTo);
       }
@@ -134,7 +154,6 @@ window.FPModLine = (function () {
 
     _track.addEventListener('dragend', function () {
       _clearDropIndicators();
-      // 移除 dragging 样式
       var dragging = _track.querySelector('.modtag--dragging');
       if (dragging) dragging.classList.remove('modtag--dragging');
       _dragIdx = -1;
@@ -166,7 +185,6 @@ window.FPModLine = (function () {
     var modeEl = document.querySelector('input[name="sendMode"]:checked');
     var mode = modeEl ? modeEl.value : 'sequential';
 
-    // 标记 processing
     for (var i = 0; i < mods.length; i++) {
       FPStore.updateMod(mods[i].id, { status: FPStore.STATUS.PROCESSING });
     }
