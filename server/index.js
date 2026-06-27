@@ -1,5 +1,5 @@
-ï»¿/* ============================================
-   Express + WebSocket å…¥å£ï¼Œç«¯å£ 3000
+/* ============================================
+   Express + WebSocket Èë¿Ú£¬¶Ë¿Ú 3000
    ============================================ */
 const http = require('http');
 const express = require('express');
@@ -12,51 +12,97 @@ const wss = new WebSocketServer({ server });
 
 const PORT = process.env.PORT || 3000;
 
-// é™æ€æ–‡ä»¶ï¼šå‰ç«¯ Web åº”ç”¨
+// ¾²Ì¬ÎÄ¼ş£ºÇ°¶Ë Web Ó¦ÓÃ
 app.use(express.static(path.join(__dirname, '..', 'web')));
 
-// JSON body è§£æ
+// JSON body ½âÎö
 app.use(express.json());
 
-// ç®€å•å¥åº·æ£€æŸ¥
+// ¼òµ¥½¡¿µ¼ì²é
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '0.1.0' });
 });
 
-// WebSocket è¿æ¥å¤„ç†
+// WebSocket Á¬½Ó´¦Àí
 const clients = new Set();
 
 wss.on('connection', (ws) => {
   clients.add(ws);
-  console.log(`[WS] å®¢æˆ·ç«¯å·²è¿æ¥ (å…± ${clients.size})`);
+  console.log(`[WS] ¿Í»§¶ËÒÑÁ¬½Ó (¹² ${clients.size})`);
 
   ws.on('message', (data) => {
     try {
       const msg = JSON.parse(data);
-      console.log('[WS] æ”¶åˆ°æ¶ˆæ¯:', msg.type);
+      console.log('[WS] ÊÕµ½ÏûÏ¢:', msg.type);
 
-      // å¤„ç†ç”¨æˆ·ç¼–è¾‘æ¶ˆæ¯
-      if (msg.type === 'user_edits') {
-        // å¹¿æ’­ç»™æ‰€æœ‰è¿æ¥çš„å®¢æˆ·ç«¯ï¼ˆç”¨äºå¤šç«¯åŒæ­¥ï¼‰
-        broadcast('edit_received', { count: msg.payload.modifications.length });
+      switch (msg.type) {
+        case 'batch_modifications':
+          _handleBatchModifications(ws, msg.payload);
+          break;
 
-        // è¿™é‡Œåç»­ä¼šå¯¹æ¥ MCP Agent å¤„ç†é€»è¾‘
-        console.log(`[WS] æ”¶åˆ° ${msg.payload.modifications.length} ä¸ªä¿®æ”¹ï¼Œæ¨¡å¼: ${msg.payload.mode}`);
+        case 'sequential_modification':
+          _handleSequentialModification(ws, msg.payload);
+          break;
+
+        case 'user_edits':
+          // ¼æÈİ¾ÉĞ­Òé
+          broadcast('edit_received', { count: msg.payload.modifications.length });
+          console.log(`[WS] ÊÕµ½ ${msg.payload.modifications.length} ¸öĞŞ¸Ä£¬Ä£Ê½: ${msg.payload.mode}`);
+          break;
+
+        default:
+          console.log('[WS] Î´´¦ÀíµÄÏûÏ¢ÀàĞÍ:', msg.type);
       }
     } catch (err) {
-      console.warn('[WS] æ¶ˆæ¯è§£æå¤±è´¥:', err.message);
+      console.warn('[WS] ÏûÏ¢½âÎöÊ§°Ü:', err.message);
     }
   });
 
   ws.on('close', () => {
     clients.delete(ws);
-    console.log(`[WS] å®¢æˆ·ç«¯æ–­å¼€ (å‰©ä½™ ${clients.size})`);
+    console.log(`[WS] ¿Í»§¶Ë¶Ï¿ª (Ê£Óà ${clients.size})`);
   });
 
   ws.on('error', (err) => {
-    console.warn('[WS] é”™è¯¯:', err.message);
+    console.warn('[WS] ´íÎó:', err.message);
   });
 });
+
+/**
+ * ´¦ÀíÈ«²¿·¢ËÍ£ºÄ£Äâ AI ´¦ÀíÑÓ³ÙºóÅúÁ¿·µ»Ø
+ */
+function _handleBatchModifications(ws, payload) {
+  const mods = payload.modifications || [];
+  console.log(`[WS] È«²¿·¢ËÍ£ºÊÕµ½ ${mods.length} ¸öĞŞ¸Ä`);
+
+  // Ä£Äâ 1.5 Ãë AI ´¦ÀíÑÓ³Ù
+  setTimeout(() => {
+    const ids = mods.map(m => m.id);
+    _sendTo(ws, 'batch_applied', { ids: ids });
+    console.log(`[WS] È«²¿·¢ËÍ£ºÒÑ·µ»Ø ${ids.length} ¸öÈ·ÈÏ`);
+  }, 1500);
+}
+
+/**
+ * ´¦ÀíË³Ğò·¢ËÍ£ºÄ£Äâ AI ´¦Àíºó·µ»Øµ¥ÌõÈ·ÈÏ
+ */
+function _handleSequentialModification(ws, payload) {
+  const mod = payload.modification;
+  const hasMore = payload.hasMore;
+  console.log(`[WS] Ë³Ğò·¢ËÍ£º´¦Àí "${mod.label}"£¬»¹ÓĞºóĞø: ${hasMore}`);
+
+  // Ä£Äâ 1.5 Ãë AI ´¦ÀíÑÓ³Ù
+  setTimeout(() => {
+    _sendTo(ws, 'single_applied', { id: mod.id, nextAvailable: hasMore });
+    console.log(`[WS] Ë³Ğò·¢ËÍ£ºÒÑÈ·ÈÏ "${mod.label}"`);
+  }, 1500);
+}
+
+function _sendTo(ws, type, payload) {
+  if (ws.readyState === 1) {
+    ws.send(JSON.stringify({ type, payload }));
+  }
+}
 
 function broadcast(type, payload) {
   const msg = JSON.stringify({ type, payload });
@@ -67,12 +113,12 @@ function broadcast(type, payload) {
   }
 }
 
-// å¯¼å‡º broadcast ä¾› MCP æ¨¡å—ä½¿ç”¨
+// µ¼³ö broadcast ¹© MCP Ä£¿éÊ¹ÓÃ
 module.exports = { broadcast, clients };
 
-// å¯åŠ¨æœåŠ¡
+// Æô¶¯·şÎñ
 server.listen(PORT, () => {
-  console.log(`[Server] å‰ç«¯é¢„è§ˆæœåŠ¡å·²å¯åŠ¨`);
-  console.log(`[Server] å‰ç«¯é¡µé¢: http://localhost:${PORT}`);
+  console.log(`[Server] Ç°¶ËÔ¤ÀÀ·şÎñÒÑÆô¶¯`);
+  console.log(`[Server] Ç°¶ËÒ³Ãæ: http://localhost:${PORT}`);
   console.log(`[Server] WebSocket: ws://localhost:${PORT}`);
 });

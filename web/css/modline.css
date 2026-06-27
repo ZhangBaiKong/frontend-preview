@@ -1,8 +1,8 @@
-ï»¿/* ============================================
-   ä¿®æ”¹çº¿æ ·å¼ + æ ‡ç­¾ç»„ä»¶
+/* ============================================
+   ĞŞ¸ÄÏßÑùÊ½ + ±êÇ©×é¼ş
    ============================================ */
 
-/* ---- ä¿®æ”¹çº¿å®¹å™¨ ---- */
+/* ---- ĞŞ¸ÄÏßÈİÆ÷ ---- */
 .modline-area {
   grid-area: modline;
   background: var(--bg-secondary);
@@ -53,7 +53,7 @@
   gap: 12px;
 }
 
-/* ---- å‘é€æŒ‰é’® ---- */
+/* ---- ·¢ËÍ°´Å¥ ---- */
 .btn-send {
   padding: 5px 16px;
   background: var(--accent);
@@ -76,7 +76,7 @@
   transform: scale(0.97);
 }
 
-/* ---- æ ‡ç­¾è½¨é“ ---- */
+/* ---- ±êÇ©¹ìµÀ ---- */
 .modline-track {
   display: flex;
   align-items: flex-start;
@@ -87,7 +87,7 @@
   flex: 1;
 }
 
-/* ---- æ·»åŠ ä¿®æ”¹æŒ‰é’® ---- */
+/* ---- Ìí¼ÓĞŞ¸Ä°´Å¥ ---- */
 .btn-add {
   flex-shrink: 0;
   display: flex;
@@ -105,7 +105,7 @@
   font-family: var(--font-sans);
   cursor: pointer;
   transition: all 0.15s var(--ease);
-  margin-top: 18px; /* å¯¹é½å¡ç‰‡é¡¶éƒ¨ï¼ˆåºå·åœ†ç‚¹ 28px é«˜ï¼‰ */
+  margin-top: 18px; /* ¶ÔÆë¿¨Æ¬¶¥²¿£¨ĞòºÅÔ²µã 28px ¸ß£© */
 }
 
 .btn-add:hover {
@@ -127,7 +127,7 @@
 }
 
 /* ====================================================
-   æ ‡ç­¾ç»„ä»¶ (modtag)
+   ±êÇ©×é¼ş (modtag)
    ==================================================== */
 
 .modtag {
@@ -140,7 +140,7 @@
   animation: fadeSlideIn 0.25s var(--ease) both;
 }
 
-/* ---- å…¥åœºåŠ¨ç”» ---- */
+/* ---- Èë³¡¶¯»­ ---- */
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
@@ -152,7 +152,7 @@
   }
 }
 
-/* ---- åºå·åœ†ç‚¹ (28px) ---- */
+/* ---- ĞòºÅÔ²µã (28px) ---- */
 .modtag-dot {
   width: 28px;
   height: 28px;
@@ -172,10 +172,10 @@
   z-index: 2;
 }
 
-/* ---- å¡ç‰‡ ---- */
+/* ---- ¿¨Æ¬ ---- */
 .modtag-card {
   position: relative;
-  margin-top: -4px; /* ä¸åœ†ç‚¹é‡å ä¸€ç‚¹ */
+  margin-top: -4px; /* ÓëÔ²µãÖØµşÒ»µã */
   width: 140px;
   padding: 14px 10px 10px;
   background: var(--bg-tertiary);
@@ -192,7 +192,7 @@
   background: var(--bg-elevated);
 }
 
-/* åˆ é™¤æŒ‰é’® */
+/* É¾³ı°´Å¥ */
 .modtag-remove {
   position: absolute;
   top: -8px;
@@ -225,7 +225,7 @@
   transform: scale(1.1) !important;
 }
 
-/* æ ‡ç­¾æ–‡å­—ï¼ˆæœ€å¤š 2 è¡Œæˆªæ–­ï¼‰ */
+/* ±êÇ©ÎÄ×Ö£¨×î¶à 2 ĞĞ½Ø¶Ï£© */
 .modtag-label {
   font-size: 12px;
   font-weight: 500;
@@ -238,7 +238,7 @@
   text-overflow: ellipsis;
 }
 
-/* ç»‘å®šé€‰æ‹©å™¨ */
+/* °ó¶¨Ñ¡ÔñÆ÷ */
 .modtag-selector {
   font-size: 10px;
   font-family: var(--font-mono);
@@ -252,7 +252,7 @@
   max-width: 100%;
 }
 
-/* è¯¦ç»†è¯´æ˜ */
+/* ÏêÏ¸ËµÃ÷ */
 .modtag-detail {
   font-size: 10px;
   color: var(--text-muted);
@@ -263,7 +263,7 @@
   overflow: hidden;
 }
 
-/* çŠ¶æ€æ–‡å­— */
+/* ×´Ì¬ÎÄ×Ö */
 .modtag-status {
   font-size: 10px;
   font-weight: 500;
@@ -273,10 +273,10 @@
 }
 
 /* ====================================================
-   åºå·åœ†ç‚¹çŠ¶æ€æ ·å¼
+   ĞòºÅÔ²µã×´Ì¬ÑùÊ½
    ==================================================== */
 
-/* pending â€” è“è‰² */
+/* pending ¡ª À¶É« */
 .modtag--pending .modtag-dot {
   border-color: var(--accent);
   color: var(--accent);
@@ -284,7 +284,7 @@
 }
 .modtag--pending .modtag-status { color: var(--accent); }
 
-/* processing â€” ç´«è‰² + å‘¼å¸è„‰å†² */
+/* processing ¡ª ×ÏÉ« + ºôÎüÂö³å */
 .modtag--processing .modtag-dot {
   border-color: var(--ai);
   color: var(--ai);
@@ -298,7 +298,7 @@
   50%      { box-shadow: 0 0 0 6px rgba(167, 139, 250, 0); }
 }
 
-/* sent â€” é»„è‰² */
+/* sent ¡ª »ÆÉ« */
 .modtag--sent .modtag-dot {
   border-color: var(--warning);
   color: var(--warning);
@@ -306,7 +306,7 @@
 }
 .modtag--sent .modtag-status { color: var(--warning); }
 
-/* applied â€” å®å¿ƒç»¿è‰² + ç™½è‰² âœ“ */
+/* applied ¡ª ÊµĞÄÂÌÉ« + °×É« ? */
 .modtag--applied .modtag-dot {
   border-color: var(--success);
   background: var(--success);
@@ -320,7 +320,7 @@
 }
 .modtag--applied .modtag-status { color: var(--success); }
 
-/* reverted â€” ç°è‰² + åŠé€æ˜ */
+/* reverted ¡ª »ÒÉ« + °ëÍ¸Ã÷ */
 .modtag--reverted {
   opacity: 0.45;
 }
@@ -332,7 +332,7 @@
 .modtag--reverted .modtag-status { color: var(--text-muted); }
 
 /* ====================================================
-   æ‹–æ‹½çŠ¶æ€
+   ÍÏ×§×´Ì¬
    ==================================================== */
 
 .modtag--dragging {
@@ -344,3 +344,131 @@
   border-left: 3px solid var(--accent);
   margin-left: 4px;
 }
+
+/* ====================================================
+   ·¢ËÍ°´Å¥×´Ì¬
+   ==================================================== */
+
+.btn-send--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-send--sending {
+  opacity: 0.85;
+  cursor: wait;
+  pointer-events: none;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-send--success {
+  background: var(--success);
+  border-color: var(--success);
+  pointer-events: none;
+  animation: sendPulse 0.4s ease;
+}
+
+@keyframes sendPulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* ¼ÓÔØĞı×ªÍ¼±ê */
+.btn-send-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ====================================================
+   Ë³Ğò·¢ËÍÌáÊ¾Ìõ
+   ==================================================== */
+
+.seq-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 10px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.seq-prompt--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.seq-prompt-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.seq-prompt-btn {
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.seq-prompt-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--text-muted);
+}
+
+.seq-prompt-btn:active {
+  transform: scale(0.96);
+}
+
+.seq-prompt-btn--continue {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.seq-prompt-btn--continue:hover {
+  background: var(--accent-hover, #5b7df8);
+}
+
+/* ====================================================
+   ×´Ì¬¹ı¶É¶¯»­£¨ĞòºÅÔ²µãÑÕÉ«½¥±ä£©
+   ==================================================== */
+
+/* pending ¡ú sent ÑÕÉ«¹ı¶É */
+.modtag--sent .modtag-dot {
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+}
+
+/* sent ¡ú applied Ìî³ä¹ı¶É */
+.modtag--applied .modtag-dot {
+  transition: border-color 0.4s ease, background 0.4s ease, color 0.4s ease;
+}
+
+/* ±êÇ©¿¨Æ¬ border ¸úËæ×´Ì¬ */
+.modtag--pending .modtag-card  { border-left-color: var(--accent); }
+.modtag--processing .modtag-card { border-left-color: var(--ai); border-left-width: 2px; }
+.modtag--sent .modtag-card     { border-left-color: var(--warning); }
+.modtag--applied .modtag-card  { border-left-color: var(--success); }

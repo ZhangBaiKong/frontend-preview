@@ -1,13 +1,13 @@
-ï»¿/* ============================================
-   ä¸»å…¥å£ â€” åˆå§‹åŒ–æ‰€æœ‰æ¨¡å—
+/* ============================================
+   Ö÷Èë¿Ú ¡ª ³õÊ¼»¯ËùÓĞÄ£¿é
    ============================================ */
 (function () {
   'use strict';
 
   function init() {
-    console.log('[App] å‰ç«¯é¢„è§ˆ v0.1.0 å¯åŠ¨');
+    console.log('[App] Ç°¶ËÔ¤ÀÀ v0.1.0 Æô¶¯');
 
-    // åˆå§‹åŒ–å„æ¨¡å—
+    // ³õÊ¼»¯¸÷Ä£¿é
     FPWS.connect();
     FPPreview.init();
     FPPanel.init();
@@ -15,46 +15,46 @@
     FPInlineEdit.init();
     FPModLine.init();
 
-    // ç›‘å¬æœåŠ¡ç«¯æ¨é€çš„é¢„è§ˆä»£ç 
+    // ¼àÌı·şÎñ¶ËÍÆËÍµÄÔ¤ÀÀ´úÂë
     FPWS.on('preview_code', function (data) {
       FPPreview.render(data);
       FPPanel.setCodeContent(data);
       FPStore.pushSnapshot(data);
     });
 
-    // ç›‘å¬æ ‡ç­¾çŠ¶æ€æ›´æ–°
+    // ¼àÌı±êÇ©×´Ì¬¸üĞÂ
     FPWS.on('edit_status', function (data) {
       FPStore.updateMod(data.id, { status: data.status });
     });
 
-    // å½“ store å˜åŒ–æ—¶åˆ·æ–°é¢„è§ˆåŒºçš„ç»‘å®šé«˜äº®
+    // µ± store ±ä»¯Ê±Ë¢ĞÂÔ¤ÀÀÇøµÄ°ó¶¨¸ßÁÁ
     FPStore.subscribe(function () {
       FPPreview.refreshHighlight();
     });
 
-    // åŠ è½½ç¤ºä¾‹æ ‡ç­¾
+    // ¼ÓÔØÊ¾Àı±êÇ©
     _loadSampleMods();
 
-    console.log('[App] æ‰€æœ‰æ¨¡å—å·²åˆå§‹åŒ–');
+    console.log('[App] ËùÓĞÄ£¿éÒÑ³õÊ¼»¯');
   }
 
   function _loadSampleMods() {
     FPStore.addMod({
-      label:        'æŠŠç™»å½•æŒ‰é’®èƒŒæ™¯æ”¹ä¸ºçº¢è‰²',
+      label:        '°ÑµÇÂ¼°´Å¥±³¾°¸ÄÎªºìÉ«',
       bindSelector: '.btn-login',
       status:       FPStore.STATUS.PENDING
     });
 
     FPStore.addMod({
-      label:        'æ‰€æœ‰æ ‡é¢˜å­—ä½“æ”¹å¤§',
-      detail:       'ä»16pxæ”¹ä¸º20px',
+      label:        'ËùÓĞ±êÌâ×ÖÌå¸Ä´ó',
+      detail:       '´Ó16px¸ÄÎª20px',
       status:       FPStore.STATUS.PENDING
     });
 
     FPStore.addMod({
-      label:        'ç»™å¡ç‰‡åŠ é˜´å½±',
+      label:        '¸ø¿¨Æ¬¼ÓÒõÓ°',
       bindSelector: '.card',
-      detail:       'è½»å¾®æŠ•å½±',
+      detail:       'ÇáÎ¢Í¶Ó°',
       status:       FPStore.STATUS.APPLIED
     });
   }
