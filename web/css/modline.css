@@ -3,20 +3,27 @@
    ============================================ */
 
 .modline-area {
-  background: var(--bg-mid);
+  grid-area: modline;
+  background: var(--bg-secondary);
   border-top: 1px solid var(--border);
   padding: 12px 16px;
-  height: var(--modline-height);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .modline-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  margin-bottom: 10px;
   flex-shrink: 0;
+}
+
+.modline-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .modline-title {
@@ -26,12 +33,15 @@
 }
 
 .modline-count {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
+  background: var(--bg-tertiary);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
 }
 
 .modline-actions {
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -39,20 +49,30 @@
 
 .send-mode {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
+/* 发送按钮 */
 .btn-send {
-  padding: 5px 14px;
+  padding: 5px 16px;
   background: var(--accent);
-  border-color: var(--accent);
+  border: 1px solid var(--accent);
   color: #fff;
   font-size: 12px;
-  border-radius: 5px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  font-family: var(--font-sans);
 }
 
 .btn-send:hover {
   background: var(--accent-hover);
+  box-shadow: 0 2px 8px rgba(74, 108, 247, 0.3);
+}
+
+.btn-send:active {
+  transform: scale(0.97);
 }
 
 /* 标签轨道 */
@@ -61,46 +81,45 @@
   align-items: center;
   gap: 12px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 4px 0 8px;
   flex: 1;
 }
 
-/* 添加按钮 */
+/* 添加修改按钮 */
 .btn-add {
   flex-shrink: 0;
-  width: 100px;
-  height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 90px;
+  height: 64px;
   border: 2px dashed var(--border);
   border-radius: 8px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-family: var(--font-sans);
   cursor: pointer;
-  transition: all 0.2s var(--ease);
+  transition: all 0.15s var(--ease);
 }
 
 .btn-add:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(74, 108, 247, 0.05);
+  background: var(--accent-glow);
 }
 
-/* 时间线区域（预留） */
-.timeline-area {
-  background: var(--bg-light);
-  border-top: 1px solid var(--border);
-  padding: 12px 16px;
+.btn-add:active {
+  transform: scale(0.96);
 }
 
-.timeline-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
+.btn-add svg {
+  opacity: 0.6;
 }
 
-.timeline-placeholder p {
-  color: var(--text-muted);
-  font-size: 12px;
+.btn-add:hover svg {
+  opacity: 1;
 }

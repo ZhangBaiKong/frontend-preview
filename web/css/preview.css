@@ -3,9 +3,10 @@
    ============================================ */
 
 .main-area {
+  grid-area: main;
   display: flex;
-  height: calc(100vh - var(--topbar-height) - var(--modline-height) - 120px);
   min-height: 0;
+  overflow: hidden;
 }
 
 .preview-area {
@@ -14,10 +15,39 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: var(--bg-deep);
+  background: var(--bg-primary);
   overflow: hidden;
+  position: relative;
 }
 
+/* 空状态 */
+.preview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.preview-empty-icon {
+  color: var(--border);
+  margin-bottom: 4px;
+  opacity: 0.7;
+}
+
+.preview-empty-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.preview-empty-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 预览框架 */
 .preview-frame {
   width: 100%;
   height: 100%;

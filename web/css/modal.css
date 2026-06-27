@@ -6,7 +6,8 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -23,15 +24,16 @@
 
 /* 弹窗卡片 */
 .modal-card {
-  background: var(--bg-mid);
+  background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 24px;
   min-width: 400px;
   max-width: 500px;
   transform: translateY(10px);
   opacity: 0;
   transition: all 0.25s var(--ease);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
 }
 
 .modal-overlay.active .modal-card {
@@ -64,12 +66,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s var(--ease);
+  transition: all 0.15s var(--ease);
 }
 
 .modal-close:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-elevated);
   color: var(--text-primary);
+}
+
+.modal-close:active {
+  transform: scale(0.92);
 }
 
 .modal-body {
@@ -80,4 +86,81 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* ============================================
+   时间线区域样式
+   ============================================ */
+
+.timeline-area {
+  grid-area: timeline;
+  background: var(--bg-tertiary);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeline-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* 时间线轨道 */
+.timeline-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  flex: 1;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 50%;
+  left: 40px;
+  right: 40px;
+  height: 2px;
+  background: var(--border);
+  transform: translateY(-50%);
+}
+
+.timeline-node {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  z-index: 1;
+  transition: all 0.15s var(--ease);
+}
+
+.timeline-node:nth-child(2) {
+  opacity: 0.7;
+}
+
+.timeline-node:nth-child(3) {
+  opacity: 0.5;
+}
+
+.timeline-node:nth-child(4) {
+  opacity: 0.35;
+}
+
+.timeline-node:nth-child(5) {
+  opacity: 0.2;
+}
+
+.timeline-node:nth-child(6) {
+  opacity: 0.1;
 }

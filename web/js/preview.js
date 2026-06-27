@@ -1,12 +1,16 @@
 ﻿/* ============================================
-   预览区 — iframe 渲染、设备切换
+   预览区 — iframe 渲染、设备切换、空状态
    ============================================ */
 window.FPPreview = (function () {
   var _iframe = null;
+  var _emptyEl = null;
+  var _frameEl = null;
   var _currentDevice = 'desktop';
 
   function _init() {
     _iframe = document.getElementById('previewIframe');
+    _emptyEl = document.getElementById('previewEmpty');
+    _frameEl = document.getElementById('previewFrame');
     _initDeviceSwitcher();
     console.log('[FPPreview] 已初始化');
   }
@@ -19,32 +23,29 @@ window.FPPreview = (function () {
       var btn = e.target.closest('.device-btn');
       if (!btn) return;
 
-      // 更新按钮状态
       switcher.querySelectorAll('.device-btn').forEach(function (b) {
         b.classList.remove('active');
       });
       btn.classList.add('active');
 
-      // 更新预览宽度
       var width = btn.dataset.width;
-      var frame = document.getElementById('previewFrame');
-      if (!frame) return;
+      if (!_frameEl) return;
 
       if (width === '100%') {
-        frame.removeAttribute('data-device');
+        _frameEl.removeAttribute('data-device');
         _currentDevice = 'desktop';
       } else if (width === '768px') {
-        frame.setAttribute('data-device', 'tablet');
+        _frameEl.setAttribute('data-device', 'tablet');
         _currentDevice = 'tablet';
       } else {
-        frame.setAttribute('data-device', 'mobile');
+        _frameEl.setAttribute('data-device', 'mobile');
         _currentDevice = 'mobile';
       }
     });
   }
 
   /**
-   * 渲染代码到 iframe
+   * 渲染代码到 iframe，同时切换到预览态
    * @param {object} code { html, css, js }
    */
   function _render(code) {
@@ -60,12 +61,19 @@ window.FPPreview = (function () {
       + '</body></html>';
 
     _iframe.srcdoc = srcdoc;
+
+    // 切换到预览态
+    if (_emptyEl) _emptyEl.classList.add('hidden');
+    if (_frameEl) _frameEl.classList.remove('hidden');
+
     console.log('[FPPreview] 已渲染预览');
   }
 
-  /** 清空预览 */
+  /** 清空预览，回到空状态 */
   function _clear() {
     if (_iframe) _iframe.srcdoc = '';
+    if (_emptyEl) _emptyEl.classList.remove('hidden');
+    if (_frameEl) _frameEl.classList.add('hidden');
   }
 
   return {

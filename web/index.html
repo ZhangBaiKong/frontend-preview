@@ -14,29 +14,48 @@
   <link rel="stylesheet" href="css/modal.css">
 </head>
 <body>
-  <!-- 顶栏 -->
+  <!-- ====== 第一层：顶部栏 (48px) ====== -->
   <header class="topbar" id="topbar">
     <div class="topbar-left">
       <span class="topbar-logo">⬡</span>
       <h1 class="topbar-title">前端预览</h1>
-    </div>
-    <div class="topbar-center">
       <div class="device-switcher" id="deviceSwitcher">
-        <button class="device-btn active" data-width="100%" title="桌面端">🖥</button>
-        <button class="device-btn" data-width="768px" title="平板">📱</button>
-        <button class="device-btn" data-width="375px" title="手机">📲</button>
+        <button class="device-btn active" data-width="100%" title="桌面端">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="10" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 14h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="device-btn" data-width="768px" title="平板">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="1" width="11" height="14" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="13" r="0.7" fill="currentColor"/></svg>
+        </button>
+        <button class="device-btn" data-width="375px" title="手机">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="4" y="1" width="8" height="14" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="13" r="0.7" fill="currentColor"/></svg>
+        </button>
       </div>
     </div>
     <div class="topbar-right">
+      <button class="btn btn-ghost" id="btnTemplates">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span>模板库</span>
+      </button>
+      <button class="btn btn-ghost" id="btnSettings">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 1v2M7 11v2M1 7h2M11 7h2M2.8 2.8l1.4 1.4M9.8 9.8l1.4 1.4M11.2 2.8l-1.4 1.4M4.2 9.8l-1.4 1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span>设置</span>
+      </button>
       <span class="ws-status" id="wsStatus" title="WebSocket 状态">●</span>
     </div>
   </header>
 
-  <!-- 主区域 -->
-  <main class="main-area">
+  <!-- ====== 第二层：主区域 (flex: 1) ====== -->
+  <main class="main-area" id="mainArea">
     <!-- 左侧预览区 -->
     <section class="preview-area" id="previewArea">
-      <div class="preview-frame" id="previewFrame">
+      <div class="preview-empty" id="previewEmpty">
+        <div class="preview-empty-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="4" y="6" width="40" height="32" rx="3" stroke="currentColor" stroke-width="2"/><path d="M4 14h40" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="14" cy="10" r="1.2" fill="currentColor"/><circle cx="19" cy="10" r="1.2" fill="currentColor"/><path d="M14 42h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 38h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <p class="preview-empty-title">等待 AI 生成代码</p>
+        <p class="preview-empty-desc">通过 MCP 工具推送代码，预览将在此处渲染</p>
+      </div>
+      <div class="preview-frame hidden" id="previewFrame">
         <iframe id="previewIframe" sandbox="allow-scripts allow-same-origin" srcdoc=""></iframe>
       </div>
     </section>
@@ -44,54 +63,75 @@
     <!-- 右侧面板 -->
     <aside class="panel" id="panel">
       <div class="panel-tabs">
-        <button class="panel-tab active" data-tab="code">代码编辑</button>
+        <button class="panel-tab active" data-tab="code">代码</button>
         <button class="panel-tab" data-tab="edit">编辑指令</button>
-        <button class="panel-tab" data-tab="attr">属性面板</button>
+        <button class="panel-tab" data-tab="attr">属性</button>
       </div>
       <div class="panel-content" id="panelContent">
         <div class="panel-pane active" data-pane="code">
-          <p class="panel-placeholder">等待 AI 生成代码…</p>
+          <div class="panel-empty">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>等待 AI 生成代码…</p>
+          </div>
         </div>
         <div class="panel-pane" data-pane="edit">
-          <p class="panel-placeholder">选择标签后可编辑指令</p>
+          <div class="panel-empty">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>选择标签后可编辑指令</p>
+          </div>
         </div>
         <div class="panel-pane" data-pane="attr">
-          <p class="panel-placeholder">点击预览中的元素查看属性</p>
+          <div class="panel-empty">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+            <p>点击预览中的元素查看属性</p>
+          </div>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- 修改线区域 -->
+  <!-- ====== 第三层：修改线区域 ====== -->
   <section class="modline-area" id="modlineArea">
     <div class="modline-header">
-      <h2 class="modline-title">修改线</h2>
-      <span class="modline-count" id="modlineCount">0 个修改</span>
+      <div class="modline-header-left">
+        <h2 class="modline-title">修改线</h2>
+        <span class="modline-count" id="modlineCount">0 个修改</span>
+      </div>
       <div class="modline-actions">
         <div class="send-mode" id="sendMode">
           <label class="radio-label">
-            <input type="radio" name="sendMode" value="parallel" checked>
-            <span>全部发送</span>
+            <input type="radio" name="sendMode" value="sequential" checked>
+            <span>顺序发送</span>
           </label>
           <label class="radio-label">
-            <input type="radio" name="sendMode" value="sequential">
-            <span>顺序发送</span>
+            <input type="radio" name="sendMode" value="parallel">
+            <span>全部发送</span>
           </label>
         </div>
         <button class="btn btn-send" id="btnSend">发送修改</button>
       </div>
     </div>
     <div class="modline-track" id="modlineTrack">
-      <!-- 标签将动态插入这里 -->
-      <button class="btn btn-add" id="btnAddMod">+ 添加修改</button>
+      <button class="btn-add" id="btnAddMod">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>添加修改</span>
+      </button>
     </div>
   </section>
 
-  <!-- 时间线区域（预留） -->
+  <!-- ====== 第四层：时间线区域 ====== -->
   <section class="timeline-area" id="timelineArea">
-    <h2 class="timeline-title">时间线</h2>
-    <div class="timeline-placeholder">
-      <p>历史版本将在这里展示（v0.2 实现）</p>
+    <div class="timeline-header">
+      <h2 class="timeline-title">时间线</h2>
+      <span class="badge badge-muted">即将推出</span>
+    </div>
+    <div class="timeline-track">
+      <div class="timeline-line"></div>
+      <div class="timeline-node"></div>
+      <div class="timeline-node"></div>
+      <div class="timeline-node"></div>
+      <div class="timeline-node"></div>
+      <div class="timeline-node"></div>
     </div>
   </section>
 

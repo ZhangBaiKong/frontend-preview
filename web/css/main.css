@@ -3,10 +3,11 @@
    ============================================ */
 
 :root {
-  /* 背景色（由深到浅三层） */
-  --bg-deep: #0a0a0b;
-  --bg-mid: #121214;
-  --bg-light: #1a1a1e;
+  /* 背景色 */
+  --bg-primary: #0a0a0b;
+  --bg-secondary: #121214;
+  --bg-tertiary: #1a1a1e;
+  --bg-elevated: #222228;
 
   /* 边框 */
   --border: #28282e;
@@ -19,6 +20,7 @@
   /* 强调色 */
   --accent: #4a6cf7;
   --accent-hover: #3b5de6;
+  --accent-glow: rgba(74, 108, 247, 0.15);
 
   /* 状态色 */
   --success: #34d399;
@@ -37,6 +39,7 @@
   --topbar-height: 48px;
   --panel-width: 380px;
   --modline-height: 180px;
+  --timeline-height: 80px;
 }
 
 /* Reset */
@@ -52,155 +55,197 @@ html, body {
   font-family: var(--font-sans);
   font-size: 14px;
   color: var(--text-primary);
-  background: var(--bg-deep);
+  background: var(--bg-primary);
   -webkit-font-smoothing: antialiased;
+
+  /* CSS Grid 四层布局 */
+  display: grid;
+  grid-template-rows: var(--topbar-height) 1fr var(--modline-height) var(--timeline-height);
+  grid-template-areas:
+    "topbar"
+    "main"
+    "modline"
+    "timeline";
 }
 
 /* 滚动条 */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* 隐藏工具类 */
+.hidden { display: none !important; }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-/* 顶栏 */
+/* ====== 顶栏 ====== */
 .topbar {
+  grid-area: topbar;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: var(--topbar-height);
   padding: 0 16px;
-  background: var(--bg-mid);
+  background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
   user-select: none;
+  z-index: 10;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .topbar-logo {
   font-size: 20px;
   color: var(--accent);
+  line-height: 1;
 }
 
 .topbar-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-}
-
-.topbar-center {
-  display: flex;
-  align-items: center;
+  letter-spacing: 0.02em;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
-/* 设备切换 */
+/* ====== 设备切换按钮组 ====== */
 .device-switcher {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--bg-light);
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-tertiary);
   border-radius: 6px;
+  margin-left: 8px;
 }
 
 .device-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 28px;
+  width: 30px;
+  height: 26px;
   border: none;
   border-radius: 4px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s var(--ease);
+  transition: all 0.15s var(--ease);
 }
 
 .device-btn:hover {
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-elevated);
 }
 
 .device-btn.active {
   color: var(--text-primary);
   background: var(--accent);
+  box-shadow: 0 1px 4px rgba(74, 108, 247, 0.3);
 }
 
-/* WebSocket 状态指示 */
+/* ====== 按钮 ====== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.15s var(--ease);
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Ghost 按钮（顶栏用） */
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: transparent;
+}
+
+.btn-ghost:active {
+  background: var(--bg-elevated);
+}
+
+/* ====== WebSocket 状态 ====== */
 .ws-status {
-  font-size: 10px;
+  font-size: 8px;
   color: var(--danger);
   transition: color 0.3s var(--ease);
+  line-height: 1;
 }
 
 .ws-status.connected {
   color: var(--success);
 }
 
-/* 按钮 */
-.btn {
+/* ====== 徽章 ====== */
+.badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 6px 14px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.badge-muted {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-light);
-  color: var(--text-primary);
-  font-size: 13px;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: all 0.2s var(--ease);
 }
 
-.btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--text-muted);
-}
-
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.btn-primary:hover {
-  background: var(--accent-hover);
-}
-
-/* Radio label */
+/* ====== Radio label ====== */
 .radio-label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+
+.radio-label:hover {
+  color: var(--text-secondary);
 }
 
 .radio-label input[type="radio"] {
   accent-color: var(--accent);
+  width: 13px;
+  height: 13px;
+}
+
+.radio-label input[type="radio"]:checked + span {
+  color: var(--text-primary);
 }
