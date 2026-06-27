@@ -1,87 +1,87 @@
 /* ============================================
-   MCP ¹¤¾ß¶¨ÒåºÍ´¦ÀíÂß¼­
-   5 ¸öºËÐÄ¹¤¾ß£ºpreview_code / get_user_edits / get_templates / apply_template / get_screenshot
+   MCP å·¥å…·å®šä¹‰å’Œå¤„ç†é€»è¾‘
+   5 ä¸ªæ ¸å¿ƒå·¥å…·ï¼špreview_code / get_user_edits / get_templates / apply_template / get_screenshot
    ============================================ */
 
 const crypto = require('crypto');
 const previewStore = require('../sandbox/preview');
 
 /**
- * ¹¤¾ß¶¨ÒåÁÐ±í£¨MCP tools/list ·µ»Ø£©
+ * å·¥å…·å®šä¹‰åˆ—è¡¨ï¼ˆMCP tools/list è¿”å›žï¼‰
  */
 const toolDefinitions = [
   {
     name: 'preview_code',
-    description: '½«Ç°¶Ë´úÂëÍÆËÍµ½ Web Ç°¶ËÊµÊ±äÖÈ¾Ô¤ÀÀ¡£Agent Éú³É HTML/CSS/JS ºóµ÷ÓÃ´Ë¹¤¾ß£¬´úÂë»áÍ¨¹ý WebSocket ÍÆËÍ¸øä¯ÀÀÆ÷ÖÐµÄ iframe äÖÈ¾¡£',
+    description: 'å°†å‰ç«¯ä»£ç æŽ¨é€åˆ° Web å‰ç«¯å®žæ—¶æ¸²æŸ“é¢„è§ˆã€‚Agent ç”Ÿæˆ HTML/CSS/JS åŽè°ƒç”¨æ­¤å·¥å…·ï¼Œä»£ç ä¼šé€šè¿‡ WebSocket æŽ¨é€ç»™æµè§ˆå™¨ä¸­çš„ iframe æ¸²æŸ“ã€‚',
     inputSchema: {
       type: 'object',
       properties: {
-        html:  { type: 'string', description: 'HTML ÄÚÈÝ' },
-        css:   { type: 'string', description: 'CSS ÑùÊ½£¨¿ÉÑ¡£©' },
-        js:    { type: 'string', description: 'JavaScript ´úÂë£¨¿ÉÑ¡£©' },
-        framework: { type: 'string', description: '¿ò¼ÜÀàÐÍ£ºvanilla / react / vue£¨MVP ½öÖ§³Ö vanilla£©' }
+        html:  { type: 'string', description: 'HTML å†…å®¹' },
+        css:   { type: 'string', description: 'CSS æ ·å¼ï¼ˆå¯é€‰ï¼‰' },
+        js:    { type: 'string', description: 'JavaScript ä»£ç ï¼ˆå¯é€‰ï¼‰' },
+        framework: { type: 'string', description: 'æ¡†æž¶ç±»åž‹ï¼švanilla / react / vueï¼ˆMVP ä»…æ”¯æŒ vanillaï¼‰' }
       },
       required: ['html']
     }
   },
   {
     name: 'get_user_edits',
-    description: '»ñÈ¡ÓÃ»§ÔÚÐÞ¸ÄÏßÖÐÌí¼ÓµÄËùÓÐÐÞ¸Ä±êÇ©¡£Ã¿¸ö±êÇ©°üº¬ÃèÊö¡¢ÏêÏ¸ËµÃ÷¡¢°ó¶¨Ñ¡ÔñÆ÷ºÍ×´Ì¬¡£Agent ÓÃ´Ë¹¤¾ß»ñÈ¡ÓÃ»§µÄÐÞ¸Ä·´À¡¡£',
+    description: 'èŽ·å–ç”¨æˆ·åœ¨ä¿®æ”¹çº¿ä¸­æ·»åŠ çš„æ‰€æœ‰ä¿®æ”¹æ ‡ç­¾ã€‚æ¯ä¸ªæ ‡ç­¾åŒ…å«æè¿°ã€è¯¦ç»†è¯´æ˜Žã€ç»‘å®šé€‰æ‹©å™¨å’ŒçŠ¶æ€ã€‚Agent ç”¨æ­¤å·¥å…·èŽ·å–ç”¨æˆ·çš„ä¿®æ”¹åé¦ˆã€‚',
     inputSchema: { type: 'object', properties: {} }
   },
   {
     name: 'get_templates',
-    description: '»ñÈ¡¿ÉÓÃµÄÄÚÖÃÄ£°åÁÐ±í¡£¿É°´·ÖÀà¹ýÂË¡£',
+    description: 'èŽ·å–å¯ç”¨çš„å†…ç½®æ¨¡æ¿åˆ—è¡¨ã€‚å¯æŒ‰åˆ†ç±»è¿‡æ»¤ã€‚',
     inputSchema: {
       type: 'object',
       properties: {
         category: {
           type: 'string',
           enum: ['page', 'component', 'theme'],
-          description: 'Ä£°å·ÖÀà£¨¿ÉÑ¡£©£ºpage=Ò³ÃæÄ£°å / component=×é¼þÄ£°å / theme=Ö÷ÌâÄ£°å'
+          description: 'æ¨¡æ¿åˆ†ç±»ï¼ˆå¯é€‰ï¼‰ï¼špage=é¡µé¢æ¨¡æ¿ / component=ç»„ä»¶æ¨¡æ¿ / theme=ä¸»é¢˜æ¨¡æ¿'
         }
       }
     }
   },
   {
     name: 'apply_template',
-    description: 'Ó¦ÓÃÒ»¸öÄÚÖÃÄ£°åµ½µ±Ç°Ô¤ÀÀ¡£»ñÈ¡Ä£°å´úÂëºóÍÆËÍ¸øÇ°¶ËäÖÈ¾¡£¿ÉÍ¨¹ý customizations ¸²¸Ç²¿·ÖÄÚÈÝ¡£',
+    description: 'åº”ç”¨ä¸€ä¸ªå†…ç½®æ¨¡æ¿åˆ°å½“å‰é¢„è§ˆã€‚èŽ·å–æ¨¡æ¿ä»£ç åŽæŽ¨é€ç»™å‰ç«¯æ¸²æŸ“ã€‚å¯é€šè¿‡ customizations è¦†ç›–éƒ¨åˆ†å†…å®¹ã€‚',
     inputSchema: {
       type: 'object',
       properties: {
-        templateId:      { type: 'string', description: 'Ä£°å ID£¨Í¨¹ý get_templates »ñÈ¡£©' },
-        customizations:  { type: 'object', description: '×Ô¶¨Òå¸²¸Ç£¨¿ÉÑ¡£©£º{ html?, css?, js? }' }
+        templateId:      { type: 'string', description: 'æ¨¡æ¿ IDï¼ˆé€šè¿‡ get_templates èŽ·å–ï¼‰' },
+        customizations:  { type: 'object', description: 'è‡ªå®šä¹‰è¦†ç›–ï¼ˆå¯é€‰ï¼‰ï¼š{ html?, css?, js? }' }
       },
       required: ['templateId']
     }
   },
   {
     name: 'get_screenshot',
-    description: '»ñÈ¡µ±Ç° Web Ç°¶ËÔ¤ÀÀµÄ½ØÍ¼£¨base64 PNG£©¡£MVP ½×¶ÎÓÉÇ°¶Ë canvas ½ØÍ¼ºóÍ¨¹ý WebSocket ·µ»Ø¡£',
+    description: 'èŽ·å–å½“å‰ Web å‰ç«¯é¢„è§ˆçš„æˆªå›¾ï¼ˆbase64 PNGï¼‰ã€‚MVP é˜¶æ®µç”±å‰ç«¯ canvas æˆªå›¾åŽé€šè¿‡ WebSocket è¿”å›žã€‚',
     inputSchema: {
       type: 'object',
       properties: {
-        width:  { type: 'number', description: '½ØÍ¼¿í¶È£¨Ä¬ÈÏ 1280£©' },
-        height: { type: 'number', description: '½ØÍ¼¸ß¶È£¨Ä¬ÈÏ 800£©' }
+        width:  { type: 'number', description: 'æˆªå›¾å®½åº¦ï¼ˆé»˜è®¤ 1280ï¼‰' },
+        height: { type: 'number', description: 'æˆªå›¾é«˜åº¦ï¼ˆé»˜è®¤ 800ï¼‰' }
       }
     }
   }
 ];
 
 /**
- * ´´½¨¹¤¾ß´¦ÀíÆ÷£¨ÐèÒª¹²Ïí×´Ì¬£ºbroadcast º¯Êý + ÓÃ»§±à¼­Êý¾Ý£©
+ * åˆ›å»ºå·¥å…·å¤„ç†å™¨ï¼ˆéœ€è¦å…±äº«çŠ¶æ€ï¼šbroadcast å‡½æ•° + ç”¨æˆ·ç¼–è¾‘æ•°æ®ï¼‰
  */
 function createToolHandler(sharedState) {
   /**
-   * ´¦Àíµ¥¸ö¹¤¾ßµ÷ÓÃ
-   * @param {string} name  ¹¤¾ßÃû³Æ
-   * @param {object} args  ¹¤¾ß²ÎÊý
-   * @returns {object}     ¹¤¾ß·µ»Ø½á¹û
+   * å¤„ç†å•ä¸ªå·¥å…·è°ƒç”¨
+   * @param {string} name  å·¥å…·åç§°
+   * @param {object} args  å·¥å…·å‚æ•°
+   * @returns {object}     å·¥å…·è¿”å›žç»“æžœ
    */
   return function handleToolCall(name, args) {
     switch (name) {
 
-      /* ---------- ¹¤¾ß 1: preview_code ---------- */
+      /* ---------- å·¥å…· 1: preview_code ---------- */
       case 'preview_code': {
         const code = {
           html: args.html || '',
@@ -92,32 +92,32 @@ function createToolHandler(sharedState) {
         const previewId = 'preview_' + crypto.randomUUID().slice(0, 8);
         previewStore.save({ id: previewId, ...code });
 
-        // ÍÆËÍµ½ Web Ç°¶Ë
+        // æŽ¨é€åˆ° Web å‰ç«¯
         sharedState.broadcast('preview_code', code);
 
         return { success: true, previewId };
       }
 
-      /* ---------- ¹¤¾ß 2: get_user_edits ---------- */
+      /* ---------- å·¥å…· 2: get_user_edits ---------- */
       case 'get_user_edits': {
         const edits = sharedState.getUserEdits();
         return { modifications: edits };
       }
 
-      /* ---------- ¹¤¾ß 3: get_templates ---------- */
+      /* ---------- å·¥å…· 3: get_templates ---------- */
       case 'get_templates': {
         const templates = previewStore.getTemplates(args.category);
         return { templates };
       }
 
-      /* ---------- ¹¤¾ß 4: apply_template ---------- */
+      /* ---------- å·¥å…· 4: apply_template ---------- */
       case 'apply_template': {
         const tpl = previewStore.getTemplateById(args.templateId);
         if (!tpl) {
-          return { success: false, error: 'Ä£°å²»´æÔÚ: ' + args.templateId };
+          return { success: false, error: 'æ¨¡æ¿ä¸å­˜åœ¨: ' + args.templateId };
         }
         const code = Object.assign({}, tpl.code);
-        // Ó¦ÓÃ×Ô¶¨Òå¸²¸Ç
+        // åº”ç”¨è‡ªå®šä¹‰è¦†ç›–
         if (args.customizations) {
           if (args.customizations.html) code.html = args.customizations.html;
           if (args.customizations.css)  code.css  = args.customizations.css;
@@ -130,21 +130,21 @@ function createToolHandler(sharedState) {
         return { success: true, previewId };
       }
 
-      /* ---------- ¹¤¾ß 5: get_screenshot ---------- */
+      /* ---------- å·¥å…· 5: get_screenshot ---------- */
       case 'get_screenshot': {
-        // MVP£ºÍ¨ÖªÇ°¶Ë½ØÍ¼£¬Ç°¶ËÍ¨¹ý WS ·µ»Ø base64
+        // MVPï¼šé€šçŸ¥å‰ç«¯æˆªå›¾ï¼Œå‰ç«¯é€šè¿‡ WS è¿”å›ž base64
         const width  = args.width  || 1280;
         const height = args.height || 800;
         const requestId = 'ss_' + Date.now();
 
-        // ·¢ËÍ½ØÍ¼ÇëÇóµ½Ç°¶Ë
+        // å‘é€æˆªå›¾è¯·æ±‚åˆ°å‰ç«¯
         sharedState.broadcast('screenshot_request', { requestId, width, height });
 
-        // ×¢²áÒ»´ÎÐÔ»Øµ÷µÈ´ýÇ°¶Ë·µ»Ø
+        // æ³¨å†Œä¸€æ¬¡æ€§å›žè°ƒç­‰å¾…å‰ç«¯è¿”å›ž
         return new Promise((resolve) => {
           const timeout = setTimeout(() => {
             sharedState.unregisterScreenshotCallback(requestId);
-            resolve({ imageBase64: '', note: '½ØÍ¼³¬Ê±£¨5s£©£¬ÇëÈ·ÈÏÇ°¶ËÒÑ´ò¿ªÔ¤ÀÀ' });
+            resolve({ imageBase64: '', note: 'æˆªå›¾è¶…æ—¶ï¼ˆ5sï¼‰ï¼Œè¯·ç¡®è®¤å‰ç«¯å·²æ‰“å¼€é¢„è§ˆ' });
           }, 5000);
 
           sharedState.registerScreenshotCallback(requestId, (base64) => {
@@ -155,7 +155,7 @@ function createToolHandler(sharedState) {
       }
 
       default:
-        throw new Error('Î´Öª¹¤¾ß: ' + name);
+        throw new Error('æœªçŸ¥å·¥å…·: ' + name);
     }
   };
 }

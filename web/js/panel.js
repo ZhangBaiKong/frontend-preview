@@ -1,21 +1,21 @@
 /* ============================================
-   ÓÒ²àÃæ°å ¡ª Tab ÇĞ»»¡¢´úÂë±à¼­¡¢ÊôĞÔÃæ°å¡¢±à¼­Ãæ°å
+   å³ä¾§é¢æ¿ â€” Tab åˆ‡æ¢ã€ä»£ç ç¼–è¾‘ã€å±æ€§é¢æ¿ã€ç¼–è¾‘é¢æ¿
    ============================================ */
 window.FPPanel = (function () {
 
   var _currentCode = { html: '', css: '', js: '' };
-  var _editHistory = [];  // ±à¼­Ãæ°åÀúÊ·
+  var _editHistory = [];  // ç¼–è¾‘é¢æ¿å†å²
 
-  /* ================== ³õÊ¼»¯ ================== */
+  /* ================== åˆå§‹åŒ– ================== */
   function _init() {
     _initTabs();
     _initCodePane();
     _initEditPane();
     _initPropsPane();
-    console.log('[FPPanel] ÒÑ³õÊ¼»¯');
+    console.log('[FPPanel] å·²åˆå§‹åŒ–');
   }
 
-  /* ================== Tab ÇĞ»» ================== */
+  /* ================== Tab åˆ‡æ¢ ================== */
   function _initTabs() {
     var tabContainer = document.querySelector('.panel-tabs');
     var content = document.getElementById('panelContent');
@@ -37,7 +37,7 @@ window.FPPanel = (function () {
     });
   }
 
-  /* ================== ´úÂëÃæ°å ================== */
+  /* ================== ä»£ç é¢æ¿ ================== */
   function _initCodePane() {
     var pane = document.querySelector('[data-pane="code"]');
     if (!pane) return;
@@ -45,16 +45,16 @@ window.FPPanel = (function () {
     pane.innerHTML = ''
       + '<div class="code-editor">'
       +   '<div class="code-editor-toolbar">'
-      +     '<span class="code-editor-label">´úÂë±à¼­Æ÷</span>'
-      +     '<button class="btn btn-primary btn-sm" id="btnApplyCode">Ó¦ÓÃ (Ctrl+Enter)</button>'
+      +     '<span class="code-editor-label">ä»£ç ç¼–è¾‘å™¨</span>'
+      +     '<button class="btn btn-primary btn-sm" id="btnApplyCode">åº”ç”¨ (Ctrl+Enter)</button>'
       +   '</div>'
       +   '<div class="code-editor-wrap">'
       +     '<div class="code-line-numbers" id="codeLineNumbers"></div>'
-      +     '<textarea class="code-textarea" id="codeTextarea" spellcheck="false" placeholder="µÈ´ı AI Éú³É´úÂë¡­"></textarea>'
+      +     '<textarea class="code-textarea" id="codeTextarea" spellcheck="false" placeholder="ç­‰å¾… AI ç”Ÿæˆä»£ç â€¦"></textarea>'
       +   '</div>'
       + '</div>';
 
-    // Ó¦ÓÃ°´Å¥
+    // åº”ç”¨æŒ‰é’®
     var btnApply = document.getElementById('btnApplyCode');
     if (btnApply) {
       btnApply.addEventListener('click', _applyCode);
@@ -69,7 +69,7 @@ window.FPPanel = (function () {
           _applyCode();
         }
       });
-      // Í¬²½ĞĞºÅ
+      // åŒæ­¥è¡Œå·
       textarea.addEventListener('scroll', _syncLineNumbers);
       textarea.addEventListener('input', _updateLineNumbers);
     }
@@ -96,8 +96,8 @@ window.FPPanel = (function () {
   }
 
   /**
-   * ¸ßÁÁÖ¸¶¨ĞĞºÅ£¨accent ×ó±ß¿ò + °ëÍ¸Ã÷±³¾°£©
-   * @param {number} lineNo 1-based ĞĞºÅ£¬´« 0 »ò²»´«ÔòÇå³ı
+   * é«˜äº®æŒ‡å®šè¡Œå·ï¼ˆaccent å·¦è¾¹æ¡† + åŠé€æ˜èƒŒæ™¯ï¼‰
+   * @param {number} lineNo 1-based è¡Œå·ï¼Œä¼  0 æˆ–ä¸ä¼ åˆ™æ¸…é™¤
    */
   function highlightLine(lineNo) {
     var lineNumEl = document.getElementById('codeLineNumbers');
@@ -109,7 +109,7 @@ window.FPPanel = (function () {
       var target = lineNumEl.querySelector('.ln:nth-child(' + lineNo + ')');
       if (target) {
         target.classList.add('highlighted');
-        // ¹ö¶¯µ½¿ÉÊÓÇøÓò
+        // æ»šåŠ¨åˆ°å¯è§†åŒºåŸŸ
         target.scrollIntoView({ block: 'nearest' });
       }
     }
@@ -121,7 +121,7 @@ window.FPPanel = (function () {
     var val = textarea.value.trim();
     if (!val) return;
 
-    // ³¢ÊÔ°´ <!-- CSS --> ºÍ <!-- JS --> ±ê¼Ç²ğ·Ö
+    // å°è¯•æŒ‰ <!-- CSS --> å’Œ <!-- JS --> æ ‡è®°æ‹†åˆ†
     var htmlPart = val, cssPart = '', jsPart = '';
     var cssMatch = val.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
     var jsMatch = val.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
@@ -136,11 +136,11 @@ window.FPPanel = (function () {
 
     _currentCode = { html: htmlPart.trim(), css: cssPart, js: jsPart };
     FPPreview.render(_currentCode);
-    console.log('[FPPanel] ´úÂëÒÑÓ¦ÓÃ');
+    console.log('[FPPanel] ä»£ç å·²åº”ç”¨');
   }
 
   /**
-   * ¸üĞÂ´úÂëÃæ°åÄÚÈİ
+   * æ›´æ–°ä»£ç é¢æ¿å†…å®¹
    * @param {object} code { html, css, js }
    */
   function setCodeContent(code) {
@@ -161,7 +161,7 @@ window.FPPanel = (function () {
     _updateLineNumbers();
   }
 
-  /* ================== ±à¼­Ãæ°å ================== */
+  /* ================== ç¼–è¾‘é¢æ¿ ================== */
   function _initEditPane() {
     var pane = document.querySelector('[data-pane="edit"]');
     if (!pane) return;
@@ -169,13 +169,13 @@ window.FPPanel = (function () {
     pane.innerHTML = ''
       + '<div class="edit-panel">'
       +   '<div class="edit-input-area">'
-      +     '<textarea class="edit-textarea" id="editTextarea" rows="3" placeholder="ÊäÈë×ÔÈ»ÓïÑÔĞŞ¸ÄÖ¸Áî£¬Èç£º°Ñ°´Å¥ÑÕÉ«¸ÄÎªÀ¶É«"></textarea>'
-      +     '<button class="btn btn-primary" id="btnEditSend">·¢ËÍÖ¸Áî</button>'
+      +     '<textarea class="edit-textarea" id="editTextarea" rows="3" placeholder="è¾“å…¥è‡ªç„¶è¯­è¨€ä¿®æ”¹æŒ‡ä»¤ï¼Œå¦‚ï¼šæŠŠæŒ‰é’®é¢œè‰²æ”¹ä¸ºè“è‰²"></textarea>'
+      +     '<button class="btn btn-primary" id="btnEditSend">å‘é€æŒ‡ä»¤</button>'
       +   '</div>'
       +   '<div class="edit-history">'
-      +     '<div class="edit-history-title">ÀúÊ·Ö¸Áî</div>'
+      +     '<div class="edit-history-title">å†å²æŒ‡ä»¤</div>'
       +     '<div class="edit-history-list" id="editHistoryList">'
-      +       '<div class="edit-history-empty">ÔİÎŞÀúÊ·Ö¸Áî</div>'
+      +       '<div class="edit-history-empty">æš‚æ— å†å²æŒ‡ä»¤</div>'
       +     '</div>'
       +   '</div>'
       + '</div>';
@@ -202,18 +202,18 @@ window.FPPanel = (function () {
     var text = textarea.value.trim();
     if (!text) return;
 
-    // ¼ÓÈëĞŞ¸ÄÏß
+    // åŠ å…¥ä¿®æ”¹çº¿
     FPStore.addMod({
       label: text,
       status: FPStore.STATUS.PENDING
     });
 
-    // ¼ÇÂ¼ÀúÊ·
+    // è®°å½•å†å²
     _editHistory.unshift({ text: text, time: new Date() });
     _renderEditHistory();
 
     textarea.value = '';
-    console.log('[FPPanel] Ö¸ÁîÒÑ·¢ËÍ:', text);
+    console.log('[FPPanel] æŒ‡ä»¤å·²å‘é€:', text);
   }
 
   function _renderEditHistory() {
@@ -221,7 +221,7 @@ window.FPPanel = (function () {
     if (!list) return;
 
     if (_editHistory.length === 0) {
-      list.innerHTML = '<div class="edit-history-empty">ÔİÎŞÀúÊ·Ö¸Áî</div>';
+      list.innerHTML = '<div class="edit-history-empty">æš‚æ— å†å²æŒ‡ä»¤</div>';
       return;
     }
 
@@ -238,12 +238,12 @@ window.FPPanel = (function () {
     list.innerHTML = html;
   }
 
-  /* ================== ÊôĞÔÃæ°å ================== */
-  var _selectedEl = null;       // Ñ¡ÖĞµÄ iframe ÄÚÔªËØÒıÓÃ
-  var _selectedInfo = null;     // Ñ¡ÖĞÔªËØµÄ»ù±¾ĞÅÏ¢
+  /* ================== å±æ€§é¢æ¿ ================== */
+  var _selectedEl = null;       // é€‰ä¸­çš„ iframe å†…å…ƒç´ å¼•ç”¨
+  var _selectedInfo = null;     // é€‰ä¸­å…ƒç´ çš„åŸºæœ¬ä¿¡æ¯
 
   function _initPropsPane() {
-    // ¼àÌı iframe ÄÚÔªËØÑ¡ÖĞÊÂ¼ş
+    // ç›‘å¬ iframe å†…å…ƒç´ é€‰ä¸­äº‹ä»¶
     window.addEventListener('message', function (e) {
       var data = e.data;
       if (!data || data.type !== 'element_select') return;
@@ -254,30 +254,29 @@ window.FPPanel = (function () {
   function _handleElementSelect(info) {
     _selectedInfo = info;
     _renderPropsPanel(info);
-    // ÇĞ»»µ½ÊôĞÔ tab
+    // åˆ‡æ¢åˆ°å±æ€§ tab
     _switchToTab('attr');
-    // ÔÚ´úÂëÃæ°åÖĞ¸ßÁÁÆ¥ÅäµÄĞĞ
+    // åœ¨ä»£ç é¢æ¿ä¸­é«˜äº®åŒ¹é…çš„è¡Œ
     _highlightElementLine(info);
   }
 
   /**
-   * ¸ù¾İÑ¡ÖĞÔªËØĞÅÏ¢£¬ÔÚ´úÂë±à¼­Æ÷ÖĞ²éÕÒ²¢¸ßÁÁ¶ÔÓ¦ĞĞ
+   * æ ¹æ®é€‰ä¸­å…ƒç´ ä¿¡æ¯ï¼Œåœ¨ä»£ç ç¼–è¾‘å™¨ä¸­æŸ¥æ‰¾å¹¶é«˜äº®å¯¹åº”è¡Œ
    */
   function _highlightElementLine(info) {
     var textarea = document.getElementById('codeTextarea');
     if (!textarea) return;
     var code = textarea.value;
-    var lines = code.split('
-');
-    // ³¢ÊÔÓÃ outerHTML Æ¬¶ÎÆ¥Åä´úÂëĞĞ
+    var lines = code.split('\n');
+    // å°è¯•ç”¨ outerHTML ç‰‡æ®µåŒ¹é…ä»£ç è¡Œ
     var needle = (info.outerHTML || '').slice(0, 80).trim();
     if (!needle) { highlightLine(0); return; }
-    // È¡ needle µÚÒ»¸ö±êÇ©Ãû»ò¹Ø¼üÊôĞÔ×÷ÎªËÑË÷´Ê
+    // å– needle ç¬¬ä¸€ä¸ªæ ‡ç­¾åæˆ–å…³é”®å±æ€§ä½œä¸ºæœç´¢è¯
     var keyword = info.tagName || '';
     if (info.className) keyword = info.className.split(/\s+/)[0];
     if (info.id) keyword = info.id;
     if (!keyword) { highlightLine(0); return; }
-    // ´ÓºóÍùÇ°²éÕÒ£¬ÓÅÏÈÆ¥Åä×î½üµÄĞĞ
+    // ä»åå¾€å‰æŸ¥æ‰¾ï¼Œä¼˜å…ˆåŒ¹é…æœ€è¿‘çš„è¡Œ
     var found = 0;
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].indexOf(keyword) !== -1) {
@@ -305,7 +304,7 @@ window.FPPanel = (function () {
     var pane = document.querySelector('[data-pane="attr"]');
     if (!pane) return;
 
-    // ³¢ÊÔ´Ó iframe »ñÈ¡ computedStyle
+    // å°è¯•ä» iframe è·å– computedStyle
     var iframe = document.getElementById('previewIframe');
     var styles = {};
     var textContent = '';
@@ -340,49 +339,49 @@ window.FPPanel = (function () {
 
     pane.innerHTML = ''
       + '<div class="props-panel">'
-      // ÔªËØĞÅÏ¢Í·²¿
+      // å…ƒç´ ä¿¡æ¯å¤´éƒ¨
       + '<div class="props-header">'
       +   '<span class="props-tag">' + _escapeHtml(info.tagName || '?') + '</span>'
       +   (info.className ? '<span class="props-class">' + _escapeHtml(info.className) + '</span>' : '')
       +   (info.id ? '<span class="props-id">#' + _escapeHtml(info.id) + '</span>' : '')
       + '</div>'
-      // ÄÚÈİ
-      + _propsGroup('ÄÚÈİ', [
+      // å†…å®¹
+      + _propsGroup('å†…å®¹', [
           { label: 'text', value: textContent, type: 'readonly' }
         ])
-      // ÅÅ°æ
-      + _propsGroup('ÅÅ°æ', [
+      // æ’ç‰ˆ
+      + _propsGroup('æ’ç‰ˆ', [
           { label: 'font-size',     value: styles['font-size'],     type: 'text',   prop: 'font-size' },
           { label: 'font-weight',   value: styles['font-weight'],   type: 'text',   prop: 'font-weight' },
           { label: 'color',         value: styles['color'],         type: 'text',   prop: 'color' },
           { label: 'line-height',   value: styles['line-height'],   type: 'text',   prop: 'line-height' },
           { label: 'text-align',    value: styles['text-align'],    type: 'text',   prop: 'text-align' }
         ])
-      // ³ß´ç
-      + _propsGroup('³ß´ç', [
+      // å°ºå¯¸
+      + _propsGroup('å°ºå¯¸', [
           { label: 'width',   value: styles['width'],   type: 'text', prop: 'width' },
           { label: 'height',  value: styles['height'],  type: 'text', prop: 'height' }
         ])
-      // ¼ä¾à
-      + _propsGroup('¼ä¾à', [
+      // é—´è·
+      + _propsGroup('é—´è·', [
           { label: 'padding', value: styles['padding'], type: 'readonly' },
           { label: 'margin',  value: styles['margin'],  type: 'readonly' }
         ])
-      // ±ß¿ò
-      + _propsGroup('±ß¿ò', [
+      // è¾¹æ¡†
+      + _propsGroup('è¾¹æ¡†', [
           { label: 'border-radius', value: styles['border-radius'], type: 'text', prop: 'border-radius' }
         ])
-      // ±³¾°
-      + _propsGroup('±³¾°', [
+      // èƒŒæ™¯
+      + _propsGroup('èƒŒæ™¯', [
           { label: 'background-color', value: _rgbToHex(styles['background-color']), type: 'color', prop: 'background-color' }
         ])
-      // Ğ§¹û
-      + _propsGroup('Ğ§¹û', [
+      // æ•ˆæœ
+      + _propsGroup('æ•ˆæœ', [
           { label: 'opacity', value: styles['opacity'], type: 'range', prop: 'opacity', min: '0', max: '1', step: '0.05' }
         ])
       + '</div>';
 
-    // °ó¶¨ÊôĞÔĞŞ¸ÄÊÂ¼ş
+    // ç»‘å®šå±æ€§ä¿®æ”¹äº‹ä»¶
     _bindPropEvents();
   }
 
@@ -395,7 +394,7 @@ window.FPPanel = (function () {
         + '<label class="props-label">' + it.label + '</label>';
 
       if (it.type === 'readonly') {
-        html += '<span class="props-value-readonly">' + _escapeHtml(it.value || '¡ª') + '</span>';
+        html += '<span class="props-value-readonly">' + _escapeHtml(it.value || 'â€”') + '</span>';
       } else if (it.type === 'text') {
         html += '<input type="text" class="props-input" data-prop="' + it.prop + '" value="' + _escapeHtml(it.value || '') + '">';
       } else if (it.type === 'color') {
@@ -420,7 +419,7 @@ window.FPPanel = (function () {
     var pane = document.querySelector('[data-pane="attr"]');
     if (!pane) return;
 
-    // text input ±ä»¯
+    // text input å˜åŒ–
     pane.addEventListener('change', function (e) {
       var input = e.target;
       var prop = input.dataset.prop;
@@ -430,7 +429,7 @@ window.FPPanel = (function () {
         _applyProp(prop, input.value);
       } else if (input.classList.contains('props-color')) {
         _applyProp(prop, input.value);
-        // Í¬²½ hex ÏÔÊ¾
+        // åŒæ­¥ hex æ˜¾ç¤º
         var hex = input.closest('.props-color-wrap').querySelector('.props-color-hex');
         if (hex) hex.textContent = input.value;
       } else if (input.classList.contains('props-range')) {
@@ -440,7 +439,7 @@ window.FPPanel = (function () {
       }
     });
 
-    // range »¬¿éÊµÊ±¸üĞÂ
+    // range æ»‘å—å®æ—¶æ›´æ–°
     pane.addEventListener('input', function (e) {
       var input = e.target;
       if (!input.classList.contains('props-range')) return;
@@ -452,23 +451,23 @@ window.FPPanel = (function () {
   function _applyProp(prop, value) {
     if (!_selectedEl) return;
 
-    // Ö±½ÓĞŞ¸Ä iframe ÄÚÔªËØµÄ style
+    // ç›´æ¥ä¿®æ”¹ iframe å†…å…ƒç´ çš„ style
     _selectedEl.style.setProperty(prop, value);
 
-    // ÔÚĞŞ¸ÄÏßÖĞ×Ô¶¯Éú³É±êÇ©
+    // åœ¨ä¿®æ”¹çº¿ä¸­è‡ªåŠ¨ç”Ÿæˆæ ‡ç­¾
     FPStore.addMod({
-      label: 'ÉèÖÃ ' + prop + ' Îª ' + value,
+      label: 'è®¾ç½® ' + prop + ' ä¸º ' + value,
       status: FPStore.STATUS.PENDING
     });
 
-    console.log('[FPPanel] ÊôĞÔÒÑĞŞ¸Ä:', prop, '=', value);
+    console.log('[FPPanel] å±æ€§å·²ä¿®æ”¹:', prop, '=', value);
   }
 
-  /* ================== ¹¤¾ßº¯Êı ================== */
+  /* ================== å·¥å…·å‡½æ•° ================== */
   function _buildSelector(info) {
     if (info.id) return '#' + info.id;
     if (info.className) {
-      // È¡µÚÒ»¸ö class
+      // å–ç¬¬ä¸€ä¸ª class
       var cls = info.className.split(/\s+/)[0];
       if (cls) return info.tagName.toLowerCase() + '.' + cls;
     }
@@ -492,7 +491,7 @@ window.FPPanel = (function () {
       .replace(/"/g, '&quot;');
   }
 
-  /* ================== ¹«¿ª API ================== */
+  /* ================== å…¬å¼€ API ================== */
   return {
     init: _init,
     setCodeContent: setCodeContent,

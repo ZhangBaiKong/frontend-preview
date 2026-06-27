@@ -1,8 +1,8 @@
 /* ============================================
-   ĞŞ¸ÄÏßÑùÊ½ + ±êÇ©×é¼ş
+   ä¿®æ”¹çº¿æ ·å¼ + æ ‡ç­¾ç»„ä»¶
    ============================================ */
 
-/* ---- ĞŞ¸ÄÏßÈİÆ÷ ---- */
+/* ---- ä¿®æ”¹çº¿å®¹å™¨ ---- */
 .modline-area {
   grid-area: modline;
   background: var(--bg-secondary);
@@ -53,7 +53,7 @@
   gap: 12px;
 }
 
-/* ---- ·¢ËÍ°´Å¥ ---- */
+/* ---- å‘é€æŒ‰é’® ---- */
 .btn-send {
   padding: 5px 16px;
   background: var(--accent);
@@ -76,7 +76,7 @@
   transform: scale(0.97);
 }
 
-/* ---- ±êÇ©¹ìµÀ ---- */
+/* ---- æ ‡ç­¾è½¨é“ ---- */
 .modline-track {
   display: flex;
   align-items: flex-start;
@@ -87,7 +87,7 @@
   flex: 1;
 }
 
-/* ---- Ìí¼ÓĞŞ¸Ä°´Å¥ ---- */
+/* ---- æ·»åŠ ä¿®æ”¹æŒ‰é’® ---- */
 .btn-add {
   flex-shrink: 0;
   display: flex;
@@ -105,7 +105,7 @@
   font-family: var(--font-sans);
   cursor: pointer;
   transition: all 0.15s var(--ease);
-  margin-top: 18px; /* ¶ÔÆë¿¨Æ¬¶¥²¿£¨ĞòºÅÔ²µã 28px ¸ß£© */
+  margin-top: 18px; /* å¯¹é½å¡ç‰‡é¡¶éƒ¨ï¼ˆåºå·åœ†ç‚¹ 28px é«˜ï¼‰ */
 }
 
 .btn-add:hover {
@@ -127,7 +127,7 @@
 }
 
 /* ====================================================
-   ±êÇ©×é¼ş (modtag)
+   æ ‡ç­¾ç»„ä»¶ (modtag)
    ==================================================== */
 
 .modtag {
@@ -140,7 +140,7 @@
   animation: fadeSlideIn 0.25s var(--ease) both;
 }
 
-/* ---- Èë³¡¶¯»­ ---- */
+/* ---- å…¥åœºåŠ¨ç”» ---- */
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
@@ -152,7 +152,7 @@
   }
 }
 
-/* ---- ĞòºÅÔ²µã (28px) ---- */
+/* ---- åºå·åœ†ç‚¹ (28px) ---- */
 .modtag-dot {
   width: 28px;
   height: 28px;
@@ -172,10 +172,10 @@
   z-index: 2;
 }
 
-/* ---- ¿¨Æ¬ ---- */
+/* ---- å¡ç‰‡ ---- */
 .modtag-card {
   position: relative;
-  margin-top: -4px; /* ÓëÔ²µãÖØµşÒ»µã */
+  margin-top: -4px; /* ä¸åœ†ç‚¹é‡å ä¸€ç‚¹ */
   width: 140px;
   padding: 14px 10px 10px;
   background: var(--bg-tertiary);
@@ -197,7 +197,7 @@
   transform: translateY(-2px);
 }
 
-/* É¾³ı°´Å¥ */
+/* åˆ é™¤æŒ‰é’® */
 .modtag-remove {
   position: absolute;
   top: -8px;
@@ -230,7 +230,7 @@
   transform: scale(1.1) !important;
 }
 
-/* ±êÇ©ÎÄ×Ö£¨×î¶à 2 ĞĞ½Ø¶Ï£© */
+/* æ ‡ç­¾æ–‡å­—ï¼ˆæœ€å¤š 2 è¡Œæˆªæ–­ï¼‰ */
 .modtag-label {
   font-size: 12px;
   font-weight: 500;
@@ -243,7 +243,7 @@
   text-overflow: ellipsis;
 }
 
-/* °ó¶¨Ñ¡ÔñÆ÷ */
+/* ç»‘å®šé€‰æ‹©å™¨ */
 .modtag-selector {
   font-size: 10px;
   font-family: var(--font-mono);
@@ -257,7 +257,7 @@
   max-width: 100%;
 }
 
-/* ÏêÏ¸ËµÃ÷ */
+/* è¯¦ç»†è¯´æ˜ */
 .modtag-detail {
   font-size: 10px;
   color: var(--text-muted);
@@ -268,7 +268,7 @@
   overflow: hidden;
 }
 
-/* ×´Ì¬ÎÄ×Ö */
+/* çŠ¶æ€æ–‡å­— */
 .modtag-status {
   font-size: 10px;
   font-weight: 500;
@@ -278,10 +278,10 @@
 }
 
 /* ====================================================
-   ĞòºÅÔ²µã×´Ì¬ÑùÊ½
+   åºå·åœ†ç‚¹çŠ¶æ€æ ·å¼
    ==================================================== */
 
-/* pending ¡ª À¶É« */
+/* pending â€” è“è‰² */
 .modtag--pending .modtag-dot {
   border-color: var(--accent);
   color: var(--accent);
@@ -289,7 +289,7 @@
 }
 .modtag--pending .modtag-status { color: var(--accent); }
 
-/* processing ¡ª ×ÏÉ« + ºôÎüÂö³å */
+/* processing â€” ç´«è‰² + å‘¼å¸è„‰å†² */
 .modtag--processing .modtag-dot {
   border-color: var(--ai);
   color: var(--ai);
@@ -303,7 +303,7 @@
   50%      { box-shadow: 0 0 0 6px rgba(167, 139, 250, 0); }
 }
 
-/* sent ¡ª »ÆÉ« */
+/* sent â€” é»„è‰² */
 .modtag--sent .modtag-dot {
   border-color: var(--warning);
   color: var(--warning);
@@ -311,7 +311,7 @@
 }
 .modtag--sent .modtag-status { color: var(--warning); }
 
-/* applied ¡ª ÊµĞÄÂÌÉ« + °×É« ? */
+/* applied â€” å®å¿ƒç»¿è‰² + ç™½è‰² ? */
 .modtag--applied .modtag-dot {
   border-color: var(--success);
   background: var(--success);
@@ -325,7 +325,7 @@
 }
 .modtag--applied .modtag-status { color: var(--success); }
 
-/* reverted ¡ª »ÒÉ« + °ëÍ¸Ã÷ */
+/* reverted â€” ç°è‰² + åŠé€æ˜ */
 .modtag--reverted {
   opacity: 0.45;
 }
@@ -337,7 +337,7 @@
 .modtag--reverted .modtag-status { color: var(--text-muted); }
 
 /* ====================================================
-   ÍÏ×§×´Ì¬
+   æ‹–æ‹½çŠ¶æ€
    ==================================================== */
 
 .modtag--dragging {
@@ -351,7 +351,7 @@
 }
 
 /* ====================================================
-   ·¢ËÍ°´Å¥×´Ì¬
+   å‘é€æŒ‰é’®çŠ¶æ€
    ==================================================== */
 
 .btn-send--disabled {
@@ -382,7 +382,7 @@
   100% { transform: scale(1); }
 }
 
-/* ¼ÓÔØĞı×ªÍ¼±ê */
+/* åŠ è½½æ—‹è½¬å›¾æ ‡ */
 .btn-send-spinner {
   display: inline-block;
   width: 12px;
@@ -398,7 +398,7 @@
 }
 
 /* ====================================================
-   Ë³Ğò·¢ËÍÌáÊ¾Ìõ
+   é¡ºåºå‘é€æç¤ºæ¡
    ==================================================== */
 
 .seq-prompt {
@@ -459,20 +459,20 @@
 }
 
 /* ====================================================
-   ×´Ì¬¹ı¶É¶¯»­£¨ĞòºÅÔ²µãÑÕÉ«½¥±ä£©
+   çŠ¶æ€è¿‡æ¸¡åŠ¨ç”»ï¼ˆåºå·åœ†ç‚¹é¢œè‰²æ¸å˜ï¼‰
    ==================================================== */
 
-/* pending ¡ú sent ÑÕÉ«¹ı¶É */
+/* pending â†’ sent é¢œè‰²è¿‡æ¸¡ */
 .modtag--sent .modtag-dot {
   transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
 }
 
-/* sent ¡ú applied Ìî³ä¹ı¶É */
+/* sent â†’ applied å¡«å……è¿‡æ¸¡ */
 .modtag--applied .modtag-dot {
   transition: border-color 0.4s ease, background 0.4s ease, color 0.4s ease;
 }
 
-/* ±êÇ©¿¨Æ¬ border ¸úËæ×´Ì¬ */
+/* æ ‡ç­¾å¡ç‰‡ border è·ŸéšçŠ¶æ€ */
 .modtag--pending .modtag-card  { border-left-color: var(--accent); }
 .modtag--processing .modtag-card { border-left-color: var(--ai); border-left-width: 2px; }
 .modtag--sent .modtag-card     { border-left-color: var(--warning); }

@@ -1,15 +1,15 @@
 /* ============================================
-   MCP Server ¡ª JSON-RPC 2.0 Ğ­ÒéÊµÏÖ
-   Ö§³Ö HTTP POST£¨Express Â·ÓÉ£©ºÍ stdio ´«Êä
+   MCP Server â€” JSON-RPC 2.0 åè®®å®ç°
+   æ”¯æŒ HTTP POSTï¼ˆExpress è·¯ç”±ï¼‰å’Œ stdio ä¼ è¾“
    ============================================ */
 
 const { toolDefinitions, createToolHandler } = require('./tools');
 
 class MCPServer {
   /**
-   * @param {object} sharedState  ¹²Ïí×´Ì¬¶ÔÏó
-   * @param {function} sharedState.broadcast       WS ¹ã²¥
-   * @param {function} sharedState.getUserEdits    »ñÈ¡ÓÃ»§±à¼­
+   * @param {object} sharedState  å…±äº«çŠ¶æ€å¯¹è±¡
+   * @param {function} sharedState.broadcast       WS å¹¿æ’­
+   * @param {function} sharedState.getUserEdits    è·å–ç”¨æˆ·ç¼–è¾‘
    * @param {function} sharedState.registerScreenshotCallback
    * @param {function} sharedState.unregisterScreenshotCallback
    */
@@ -19,10 +19,10 @@ class MCPServer {
     this._initialized = false;
   }
 
-  /* ================== HTTP POST ´«Êä ================== */
+  /* ================== HTTP POST ä¼ è¾“ ================== */
 
   /**
-   * ×¢²á Express Â·ÓÉ£¨/mcp Èë¿Ú£©
+   * æ³¨å†Œ Express è·¯ç”±ï¼ˆ/mcp å…¥å£ï¼‰
    */
   registerRoutes(app) {
     app.post('/mcp', async (req, res) => {
@@ -35,11 +35,11 @@ class MCPServer {
     });
   }
 
-  /* ================== stdio ´«Êä ================== */
+  /* ================== stdio ä¼ è¾“ ================== */
 
   /**
-   * Æô¶¯ stdio Ä£Ê½£¨¹© Codex / Claude Desktop Á¬½Ó£©
-   * ´Ó stdin ¶ÁÈ¡ JSON-RPC 2.0 ÇëÇó£¬Ğ´ÏìÓ¦µ½ stdout
+   * å¯åŠ¨ stdio æ¨¡å¼ï¼ˆä¾› Codex / Claude Desktop è¿æ¥ï¼‰
+   * ä» stdin è¯»å– JSON-RPC 2.0 è¯·æ±‚ï¼Œå†™å“åº”åˆ° stdout
    */
   startStdio() {
     let buffer = '';
@@ -48,9 +48,9 @@ class MCPServer {
     process.stdin.on('data', async (chunk) => {
       buffer += chunk;
 
-      // MCP stdio Ê¹ÓÃ»»ĞĞ·Ö¸ôµÄ JSON-RPC ÏûÏ¢
+      // MCP stdio ä½¿ç”¨æ¢è¡Œåˆ†éš”çš„ JSON-RPC æ¶ˆæ¯
       const lines = buffer.split('\n');
-      buffer = lines.pop(); // ±£Áô²»ÍêÕûµÄ×îºóÒ»ĞĞ
+      buffer = lines.pop(); // ä¿ç•™ä¸å®Œæ•´çš„æœ€åä¸€è¡Œ
 
       for (const line of lines) {
         const trimmed = line.trim();
@@ -59,7 +59,7 @@ class MCPServer {
         try {
           const request = JSON.parse(trimmed);
           const response = await this._handleRequest(request);
-          // stdio ÏìÓ¦£ºJSON + »»ĞĞ
+          // stdio å“åº”ï¼šJSON + æ¢è¡Œ
           process.stdout.write(JSON.stringify(response) + '\n');
         } catch (err) {
           const errResp = this._errorResponse(null, -32700, 'Parse error: ' + err.message);
@@ -72,15 +72,15 @@ class MCPServer {
       process.exit(0);
     });
 
-    console.error('[MCP] stdio Ä£Ê½ÒÑÆô¶¯£¬µÈ´ı¿Í»§¶ËÁ¬½Ó...');
+    console.error('[MCP] stdio æ¨¡å¼å·²å¯åŠ¨ï¼Œç­‰å¾…å®¢æˆ·ç«¯è¿æ¥...');
   }
 
-  /* ================== ºËĞÄĞ­Òé´¦Àí ================== */
+  /* ================== æ ¸å¿ƒåè®®å¤„ç† ================== */
 
   async _handleRequest(request) {
     const { method, params, id, jsonrpc } = request;
 
-    // JSON-RPC 2.0 Ğ£Ñé
+    // JSON-RPC 2.0 æ ¡éªŒ
     if (jsonrpc !== '2.0') {
       return this._errorResponse(id, -32600, 'Invalid Request: jsonrpc must be "2.0"');
     }
@@ -90,7 +90,7 @@ class MCPServer {
         return this._handleInitialize(id, params);
 
       case 'notifications/initialized':
-        // ¿Í»§¶ËÈ·ÈÏ£¬ÎŞ id = notification£¬²»»Ø¸´
+        // å®¢æˆ·ç«¯ç¡®è®¤ï¼Œæ—  id = notificationï¼Œä¸å›å¤
         this._initialized = true;
         return null;
 
@@ -151,7 +151,7 @@ class MCPServer {
     }
   }
 
-  /* ================== JSON-RPC ÏìÓ¦¹¹½¨ ================== */
+  /* ================== JSON-RPC å“åº”æ„å»º ================== */
 
   _successResponse(id, result) {
     return { jsonrpc: '2.0', id, result };

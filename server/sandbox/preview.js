@@ -1,18 +1,18 @@
 /* ============================================
-   Ô¤ÀÀ´úÂë´æ´¢ºÍ·Ö·¢
+   é¢„è§ˆä»£ç å­˜å‚¨å’Œåˆ†å‘
    ============================================ */
 
 let _latestPreview = null;
 let _previewId = 0;
 let _userEdits = [];
 
-// ÄÚÖÃÄ£°å
+// å†…ç½®æ¨¡æ¿
 const _templates = [
   {
     id: 'blank',
-    name: '¿Õ°×Ò³Ãæ',
+    name: 'ç©ºç™½é¡µé¢',
     category: 'page',
-    description: 'Ò»¸ö¿Õ°×µÄ HTML Ò³Ãæ£¬ÊÊºÏ´ÓÁã¿ªÊ¼',
+    description: 'ä¸€ä¸ªç©ºç™½çš„ HTML é¡µé¢ï¼Œé€‚åˆä»é›¶å¼€å§‹',
     code: {
       html: '<h1 style="font-family:sans-serif;padding:40px;">Hello World</h1>',
       css: 'body { margin: 0; font-family: sans-serif; }',
@@ -21,22 +21,22 @@ const _templates = [
   },
   {
     id: 'landing',
-    name: '×ÅÂ½Ò³',
+    name: 'ç€é™†é¡µ',
     category: 'page',
-    description: '¼ò½àµÄ²úÆ·×ÅÂ½Ò³£¬°üº¬ header¡¢ÌØĞÔÁĞ±íºÍ footer',
+    description: 'ç®€æ´çš„äº§å“ç€é™†é¡µï¼ŒåŒ…å« headerã€ç‰¹æ€§åˆ—è¡¨å’Œ footer',
     code: {
-      html: '<header style="background:linear-gradient(135deg,#4a6cf7,#7c3aed);color:#fff;padding:80px 20px;text-align:center;"><h1 style="font-size:2.5rem;margin:0;">»¶Ó­Ê¹ÓÃ</h1><p style="opacity:0.85;margin-top:12px;">Ò»¸ö¼ò½à¸ßĞ§µÄ×ÅÂ½Ò³Ä£°å</p><button style="margin-top:24px;padding:12px 32px;background:#fff;color:#4a6cf7;border:none;border-radius:8px;font-size:16px;cursor:pointer;">Á¢¼´¿ªÊ¼</button></header><main style="max-width:800px;margin:0 auto;padding:60px 20px;"><h2 style="text-align:center;">ºËĞÄÌØĞÔ</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px;"><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? ¿ìËÙ</h3><p style="color:#666;font-size:14px;">ºÁÃë¼¶ÈÈ¸üĞÂ</p></div><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? ¾«×¼</h3><p style="color:#666;font-size:14px;">ÏñËØ¼¶»¹Ô­Éè¼Æ¸å</p></div><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? Ğ­×÷</h3><p style="color:#666;font-size:14px;">AI Agent ÎŞ·ì¼¯³É</p></div></div></main><footer style="text-align:center;padding:40px;color:#999;font-size:14px;">? 2026 Frontend Preview</footer>',
+      html: '<header style="background:linear-gradient(135deg,#4a6cf7,#7c3aed);color:#fff;padding:80px 20px;text-align:center;"><h1 style="font-size:2.5rem;margin:0;">æ¬¢è¿ä½¿ç”¨</h1><p style="opacity:0.85;margin-top:12px;">ä¸€ä¸ªç®€æ´é«˜æ•ˆçš„ç€é™†é¡µæ¨¡æ¿</p><button style="margin-top:24px;padding:12px 32px;background:#fff;color:#4a6cf7;border:none;border-radius:8px;font-size:16px;cursor:pointer;">ç«‹å³å¼€å§‹</button></header><main style="max-width:800px;margin:0 auto;padding:60px 20px;"><h2 style="text-align:center;">æ ¸å¿ƒç‰¹æ€§</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px;"><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? å¿«é€Ÿ</h3><p style="color:#666;font-size:14px;">æ¯«ç§’çº§çƒ­æ›´æ–°</p></div><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? ç²¾å‡†</h3><p style="color:#666;font-size:14px;">åƒç´ çº§è¿˜åŸè®¾è®¡ç¨¿</p></div><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? åä½œ</h3><p style="color:#666;font-size:14px;">AI Agent æ— ç¼é›†æˆ</p></div></div></main><footer style="text-align:center;padding:40px;color:#999;font-size:14px;">? 2026 Frontend Preview</footer>',
       css: '*{margin:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif}',
       js: ''
     }
   },
   {
     id: 'dashboard',
-    name: 'ÒÇ±íÅÌ',
+    name: 'ä»ªè¡¨ç›˜',
     category: 'component',
-    description: 'ºóÌ¨¹ÜÀíÒÇ±íÅÌ²¼¾Ö£¬°üº¬²à±ßÀ¸ºÍÊı¾İ¿¨Æ¬',
+    description: 'åå°ç®¡ç†ä»ªè¡¨ç›˜å¸ƒå±€ï¼ŒåŒ…å«ä¾§è¾¹æ å’Œæ•°æ®å¡ç‰‡',
     code: {
-      html: '<div style="display:flex;min-height:100vh;"><aside style="width:220px;background:#1a1a2e;color:#fff;padding:20px;"><h2 style="font-size:16px;opacity:0.7;">¹ÜÀíºóÌ¨</h2><ul style="list-style:none;margin-top:24px;padding:0;"><li style="padding:10px 12px;border-radius:6px;background:rgba(74,108,247,0.2);color:#4a6cf7;margin-bottom:4px;">?? ¸ÅÀÀ</li><li style="padding:10px 12px;color:#888;margin-bottom:4px;">?? ÓÃ»§</li><li style="padding:10px 12px;color:#888;margin-bottom:4px;">?? Êı¾İ</li><li style="padding:10px 12px;color:#888;">?? ÉèÖÃ</li></ul></aside><main style="flex:1;padding:24px;background:#f5f5f5;"><h1 style="font-size:20px;">ÒÇ±íÅÌ</h1><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;"><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">·ÃÎÊÁ¿</div><div style="font-size:28px;font-weight:700;margin-top:4px;">12,345</div></div><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">ÓÃ»§Êı</div><div style="font-size:28px;font-weight:700;margin-top:4px;">1,234</div></div><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">×ª»¯ÂÊ</div><div style="font-size:28px;font-weight:700;margin-top:4px;">8.5%</div></div></div></main></div>',
+      html: '<div style="display:flex;min-height:100vh;"><aside style="width:220px;background:#1a1a2e;color:#fff;padding:20px;"><h2 style="font-size:16px;opacity:0.7;">ç®¡ç†åå°</h2><ul style="list-style:none;margin-top:24px;padding:0;"><li style="padding:10px 12px;border-radius:6px;background:rgba(74,108,247,0.2);color:#4a6cf7;margin-bottom:4px;">?? æ¦‚è§ˆ</li><li style="padding:10px 12px;color:#888;margin-bottom:4px;">?? ç”¨æˆ·</li><li style="padding:10px 12px;color:#888;margin-bottom:4px;">?? æ•°æ®</li><li style="padding:10px 12px;color:#888;">?? è®¾ç½®</li></ul></aside><main style="flex:1;padding:24px;background:#f5f5f5;"><h1 style="font-size:20px;">ä»ªè¡¨ç›˜</h1><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;"><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">è®¿é—®é‡</div><div style="font-size:28px;font-weight:700;margin-top:4px;">12,345</div></div><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">ç”¨æˆ·æ•°</div><div style="font-size:28px;font-weight:700;margin-top:4px;">1,234</div></div><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">è½¬åŒ–ç‡</div><div style="font-size:28px;font-weight:700;margin-top:4px;">8.5%</div></div></div></main></div>',
       css: '*{margin:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif}',
       js: ''
     }
@@ -44,34 +44,34 @@ const _templates = [
 ];
 
 module.exports = {
-  /** ±£´æÔ¤ÀÀ´úÂë */
+  /** ä¿å­˜é¢„è§ˆä»£ç  */
   save(code) {
     _previewId++;
     _latestPreview = { id: code.id || ('preview_' + _previewId), code, timestamp: Date.now() };
     return _latestPreview;
   },
 
-  /** »ñÈ¡×îĞÂÔ¤ÀÀ ID */
+  /** è·å–æœ€æ–°é¢„è§ˆ ID */
   getLatestId() {
     return _latestPreview ? _latestPreview.id : null;
   },
 
-  /** »ñÈ¡×îĞÂÔ¤ÀÀ´úÂë */
+  /** è·å–æœ€æ–°é¢„è§ˆä»£ç  */
   getLatest() {
     return _latestPreview;
   },
 
-  /** ´æ´¢ÓÃ»§±à¼­ */
+  /** å­˜å‚¨ç”¨æˆ·ç¼–è¾‘ */
   setUserEdits(edits) {
     _userEdits = edits;
   },
 
-  /** »ñÈ¡ÓÃ»§±à¼­ */
+  /** è·å–ç”¨æˆ·ç¼–è¾‘ */
   getUserEdits() {
     return _userEdits;
   },
 
-  /** »ñÈ¡Ä£°åÁĞ±í */
+  /** è·å–æ¨¡æ¿åˆ—è¡¨ */
   getTemplates(category) {
     if (category) {
       return _templates.filter(t => t.category === category);
@@ -81,12 +81,12 @@ module.exports = {
     }));
   },
 
-  /** ¸ù¾İ ID »ñÈ¡Ä£°å */
+  /** æ ¹æ® ID è·å–æ¨¡æ¿ */
   getTemplateById(id) {
     return _templates.find(t => t.id === id) || null;
   },
 
-  /** Ó¦ÓÃÄ£°å£¨¾É°æ¼æÈİ£© */
+  /** åº”ç”¨æ¨¡æ¿ï¼ˆæ—§ç‰ˆå…¼å®¹ï¼‰ */
   applyTemplate(templateId, customizations) {
     const tpl = this.getTemplateById(templateId);
     if (!tpl) return null;

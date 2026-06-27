@@ -1,13 +1,13 @@
 /* ============================================
-   Ö÷Èë¿Ú ¡ª ³õÊ¼»¯ËùÓĞÄ£¿é
+   ä¸»å…¥å£ â€” åˆå§‹åŒ–æ‰€æœ‰æ¨¡å—
    ============================================ */
 (function () {
   'use strict';
 
   function init() {
-    console.log('[App] Ç°¶ËÔ¤ÀÀ v0.1.0 Æô¶¯');
+    console.log('[App] å‰ç«¯é¢„è§ˆ v0.1.0 å¯åŠ¨');
 
-    // ³õÊ¼»¯¸÷Ä£¿é
+    // åˆå§‹åŒ–å„æ¨¡å—
     FPWS.connect();
     FPPreview.init();
     FPPanel.init();
@@ -15,46 +15,46 @@
     FPInlineEdit.init();
     FPModLine.init();
 
-    // ¼àÌı·şÎñ¶ËÍÆËÍµÄÔ¤ÀÀ´úÂë
+    // ç›‘å¬æœåŠ¡ç«¯æ¨é€çš„é¢„è§ˆä»£ç 
     FPWS.on('preview_code', function (data) {
       FPPreview.render(data);
       FPPanel.setCodeContent(data);
       FPStore.pushSnapshot(data);
     });
 
-    // ¼àÌı±êÇ©×´Ì¬¸üĞÂ
+    // ç›‘å¬æ ‡ç­¾çŠ¶æ€æ›´æ–°
     FPWS.on('edit_status', function (data) {
       FPStore.updateMod(data.id, { status: data.status });
     });
 
-    // µ± store ±ä»¯Ê±Ë¢ĞÂÔ¤ÀÀÇøµÄ°ó¶¨¸ßÁÁ
+    // å½“ store å˜åŒ–æ—¶åˆ·æ–°é¢„è§ˆåŒºçš„ç»‘å®šé«˜äº®
     FPStore.subscribe(function () {
       FPPreview.refreshHighlight();
     });
 
-    // ¼ÓÔØÊ¾Àı±êÇ©
+    // åŠ è½½ç¤ºä¾‹æ ‡ç­¾
     _loadSampleMods();
 
-    console.log('[App] ËùÓĞÄ£¿éÒÑ³õÊ¼»¯');
+    console.log('[App] æ‰€æœ‰æ¨¡å—å·²åˆå§‹åŒ–');
   }
 
   function _loadSampleMods() {
     FPStore.addMod({
-      label:        '°ÑµÇÂ¼°´Å¥±³¾°¸ÄÎªºìÉ«',
+      label:        'æŠŠç™»å½•æŒ‰é’®èƒŒæ™¯æ”¹ä¸ºçº¢è‰²',
       bindSelector: '.btn-login',
       status:       FPStore.STATUS.PENDING
     });
 
     FPStore.addMod({
-      label:        'ËùÓĞ±êÌâ×ÖÌå¸Ä´ó',
-      detail:       '´Ó16px¸ÄÎª20px',
+      label:        'æ‰€æœ‰æ ‡é¢˜å­—ä½“æ”¹å¤§',
+      detail:       'ä»16pxæ”¹ä¸º20px',
       status:       FPStore.STATUS.PENDING
     });
 
     FPStore.addMod({
-      label:        '¸ø¿¨Æ¬¼ÓÒõÓ°',
+      label:        'ç»™å¡ç‰‡åŠ é˜´å½±',
       bindSelector: '.card',
-      detail:       'ÇáÎ¢Í¶Ó°',
+      detail:       'è½»å¾®æŠ•å½±',
       status:       FPStore.STATUS.APPLIED
     });
   }

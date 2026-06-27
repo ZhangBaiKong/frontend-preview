@@ -1,6 +1,6 @@
 /* ============================================
-   ¶Ëµ½¶Ë²âÊÔ½Å±¾ ¡ª Ä£ÄâÍêÕû Agent ¹¤×÷Á÷
-   ÓÃ·¨: node server/test-flow.js
+   ç«¯åˆ°ç«¯æµ‹è¯•è„šæœ¬ â€” æ¨¡æ‹Ÿå®Œæ•´ Agent å·¥ä½œæµ
+   ç”¨æ³•: node server/test-flow.js
    ============================================ */
 
 const http = require('http');
@@ -58,29 +58,29 @@ function sleep(ms) {
 }
 
 async function main() {
-  console.log('=== Ç°¶ËÔ¤ÀÀ ¶Ëµ½¶Ë²âÊÔ ===\n');
+  console.log('=== å‰ç«¯é¢„è§ˆ ç«¯åˆ°ç«¯æµ‹è¯• ===\n');
 
   // Step 1: Initialize MCP
-  console.log('[1] ³õÊ¼»¯ MCP Á¬½Ó...');
+  console.log('[1] åˆå§‹åŒ– MCP è¿æ¥...');
   const init = await mcpCall('initialize', {});
   console.log('    Server:', init.serverInfo.name, 'v' + init.serverInfo.version);
   console.log('    Protocol:', init.protocolVersion);
   console.log('');
 
   // Step 2: Push initial code
-  console.log('[2] ÍÆËÍ Landing Page ´úÂë...');
+  console.log('[2] æ¨é€ Landing Page ä»£ç ...');
   const landingCode = {
     html: [
       '<nav style="padding:16px 24px;background:#1a1a2e;display:flex;align-items:center;justify-content:space-between;">',
       '  <span style="color:#4a6cf7;font-weight:700;font-size:18px;">MyApp</span>',
-      '  <button class="btn-login" style="padding:8px 24px;background:#4a6cf7;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">µÇÂ¼</button>',
+      '  <button class="btn-login" style="padding:8px 24px;background:#4a6cf7;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">ç™»å½•</button>',
       '</nav>',
       '<main style="padding:48px 24px;max-width:800px;margin:0 auto;">',
-      '  <h1 style="font-size:32px;color:#eaeaed;margin-bottom:16px;">¹¹½¨ÏÂÒ»´úÓ¦ÓÃ</h1>',
-      '  <p style="color:#9494a0;font-size:16px;line-height:1.6;">Ç°¶ËÔ¤ÀÀÈÃÄúÊµÊ±²é¿´ AI Éú³ÉµÄ´úÂëĞ§¹û£¬Í¨¹ıĞŞ¸ÄÏß½á¹¹»¯·´À¡¡£</p>',
+      '  <h1 style="font-size:32px;color:#eaeaed;margin-bottom:16px;">æ„å»ºä¸‹ä¸€ä»£åº”ç”¨</h1>',
+      '  <p style="color:#9494a0;font-size:16px;line-height:1.6;">å‰ç«¯é¢„è§ˆè®©æ‚¨å®æ—¶æŸ¥çœ‹ AI ç”Ÿæˆçš„ä»£ç æ•ˆæœï¼Œé€šè¿‡ä¿®æ”¹çº¿ç»“æ„åŒ–åé¦ˆã€‚</p>',
       '  <div class="card" style="margin-top:32px;padding:24px;background:#1e1e24;border-radius:12px;color:#9494a0;">',
-      '    <h3 style="color:#eaeaed;margin-bottom:8px;">ÌØĞÔ¿¨Æ¬</h3>',
-      '    <p>ÊµÊ±Ô¤ÀÀ ¡¤ ½á¹¹»¯·´À¡ ¡¤ ±Õ»·µü´ú</p>',
+      '    <h3 style="color:#eaeaed;margin-bottom:8px;">ç‰¹æ€§å¡ç‰‡</h3>',
+      '    <p>å®æ—¶é¢„è§ˆ Â· ç»“æ„åŒ–åé¦ˆ Â· é—­ç¯è¿­ä»£</p>',
       '  </div>',
       '</main>'
     ].join('\n'),
@@ -90,46 +90,46 @@ async function main() {
 
   const preview1 = await toolCall('preview_code', landingCode);
   console.log('    Preview ID:', preview1.previewId);
-  console.log('    ? ´úÂëÒÑÍÆËÍµ½Ç°¶ËÔ¤ÀÀ');
+  console.log('    ? ä»£ç å·²æ¨é€åˆ°å‰ç«¯é¢„è§ˆ');
   console.log('');
 
   // Step 3: Wait for user
-  console.log('[3] µÈ´ıÓÃ»§²é¿´Ô¤ÀÀ (2 Ãë)...');
+  console.log('[3] ç­‰å¾…ç”¨æˆ·æŸ¥çœ‹é¢„è§ˆ (2 ç§’)...');
   await sleep(2000);
   console.log('');
 
   // Step 4: Get user edits
-  console.log('[4] »ñÈ¡ÓÃ»§ĞŞ¸Ä±êÇ©...');
+  console.log('[4] è·å–ç”¨æˆ·ä¿®æ”¹æ ‡ç­¾...');
   const edits = await toolCall('get_user_edits', {});
   const mods = edits.modifications || [];
-  console.log('    ĞŞ¸ÄÊıÁ¿:', mods.length);
+  console.log('    ä¿®æ”¹æ•°é‡:', mods.length);
   if (mods.length > 0) {
     mods.forEach((m, i) => {
       console.log('    [' + (i+1) + '] ' + m.label + ' (' + m.status + ')');
     });
   } else {
-    console.log('    (ÔİÎŞÓÃ»§ĞŞ¸Ä ¡ª ÕâÊÇÕı³£µÄ£¬ÓÃ»§¿ÉÄÜ»¹Ã»²Ù×÷)');
+    console.log('    (æš‚æ— ç”¨æˆ·ä¿®æ”¹ â€” è¿™æ˜¯æ­£å¸¸çš„ï¼Œç”¨æˆ·å¯èƒ½è¿˜æ²¡æ“ä½œ)');
   }
   console.log('');
 
   // Step 5: Simulate AI processing
-  console.log('[5] Ä£Äâ AI ´¦ÀíĞŞ¸Ä...');
+  console.log('[5] æ¨¡æ‹Ÿ AI å¤„ç†ä¿®æ”¹...');
   await sleep(500);
 
   // Step 6: Push updated code
-  console.log('[6] ÍÆËÍ¸üĞÂºóµÄ´úÂë...');
+  console.log('[6] æ¨é€æ›´æ–°åçš„ä»£ç ...');
   const updatedCode = {
     html: [
       '<nav style="padding:16px 24px;background:#1a1a2e;display:flex;align-items:center;justify-content:space-between;">',
       '  <span style="color:#4a6cf7;font-weight:700;font-size:18px;">MyApp</span>',
-      '  <button class="btn-login" style="padding:8px 24px;background:#ef4444;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">µÇÂ¼</button>',
+      '  <button class="btn-login" style="padding:8px 24px;background:#ef4444;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">ç™»å½•</button>',
       '</nav>',
       '<main style="padding:48px 24px;max-width:800px;margin:0 auto;">',
-      '  <h1 style="font-size:32px;color:#eaeaed;margin-bottom:16px;">¹¹½¨ÏÂÒ»´úÓ¦ÓÃ</h1>',
-      '  <p style="color:#9494a0;font-size:16px;line-height:1.6;">Ç°¶ËÔ¤ÀÀÈÃÄúÊµÊ±²é¿´ AI Éú³ÉµÄ´úÂëĞ§¹û£¬Í¨¹ıĞŞ¸ÄÏß½á¹¹»¯·´À¡¡£</p>',
+      '  <h1 style="font-size:32px;color:#eaeaed;margin-bottom:16px;">æ„å»ºä¸‹ä¸€ä»£åº”ç”¨</h1>',
+      '  <p style="color:#9494a0;font-size:16px;line-height:1.6;">å‰ç«¯é¢„è§ˆè®©æ‚¨å®æ—¶æŸ¥çœ‹ AI ç”Ÿæˆçš„ä»£ç æ•ˆæœï¼Œé€šè¿‡ä¿®æ”¹çº¿ç»“æ„åŒ–åé¦ˆã€‚</p>',
       '  <div class="card" style="margin-top:32px;padding:24px;background:#1e1e24;border-radius:12px;color:#9494a0;box-shadow:0 4px 12px rgba(0,0,0,0.3);">',
-      '    <h3 style="color:#eaeaed;margin-bottom:8px;font-size:20px;">ÌØĞÔ¿¨Æ¬</h3>',
-      '    <p>ÊµÊ±Ô¤ÀÀ ¡¤ ½á¹¹»¯·´À¡ ¡¤ ±Õ»·µü´ú</p>',
+      '    <h3 style="color:#eaeaed;margin-bottom:8px;font-size:20px;">ç‰¹æ€§å¡ç‰‡</h3>',
+      '    <p>å®æ—¶é¢„è§ˆ Â· ç»“æ„åŒ–åé¦ˆ Â· é—­ç¯è¿­ä»£</p>',
       '  </div>',
       '</main>'
     ].join('\n'),
@@ -139,25 +139,25 @@ async function main() {
 
   const preview2 = await toolCall('preview_code', updatedCode);
   console.log('    Preview ID:', preview2.previewId);
-  console.log('    ? ¸üĞÂºóµÄ´úÂëÒÑÍÆËÍ£¨µÇÂ¼°´Å¥±äºì£¬¿¨Æ¬¼ÓÒõÓ°£¬±êÌâ¼Ó´ó£©');
+  console.log('    ? æ›´æ–°åçš„ä»£ç å·²æ¨é€ï¼ˆç™»å½•æŒ‰é’®å˜çº¢ï¼Œå¡ç‰‡åŠ é˜´å½±ï¼Œæ ‡é¢˜åŠ å¤§ï¼‰');
   console.log('');
 
   // Step 7: Get templates
-  console.log('[7] »ñÈ¡¿ÉÓÃÄ£°åÁĞ±í...');
+  console.log('[7] è·å–å¯ç”¨æ¨¡æ¿åˆ—è¡¨...');
   const templates = await toolCall('get_templates', {});
   (templates.templates || []).forEach(t => {
     console.log('    - [' + t.id + '] ' + t.name + ': ' + t.description);
   });
   console.log('');
 
-  console.log('=== ²âÊÔÍê³É ===');
-  console.log('ÇëÔÚä¯ÀÀÆ÷ÖĞ¹Û²ì£º');
-  console.log('  1. Ô¤ÀÀÇøÊÇ·ñÏÔÊ¾ÁË³õÊ¼ Landing Page');
-  console.log('  2. 2 Ãëºó´úÂëÊÇ·ñ¸üĞÂ£¨µÇÂ¼°´Å¥±äºì¡¢¿¨Æ¬¼ÓÒõÓ°£©');
-  console.log('  3. ĞŞ¸ÄÏßÖĞ±êÇ©×´Ì¬±ä»¯ÊÇ·ñÁ÷³©');
+  console.log('=== æµ‹è¯•å®Œæˆ ===');
+  console.log('è¯·åœ¨æµè§ˆå™¨ä¸­è§‚å¯Ÿï¼š');
+  console.log('  1. é¢„è§ˆåŒºæ˜¯å¦æ˜¾ç¤ºäº†åˆå§‹ Landing Page');
+  console.log('  2. 2 ç§’åä»£ç æ˜¯å¦æ›´æ–°ï¼ˆç™»å½•æŒ‰é’®å˜çº¢ã€å¡ç‰‡åŠ é˜´å½±ï¼‰');
+  console.log('  3. ä¿®æ”¹çº¿ä¸­æ ‡ç­¾çŠ¶æ€å˜åŒ–æ˜¯å¦æµç•…');
 }
 
 main().catch(err => {
-  console.error('²âÊÔÊ§°Ü:', err.message);
+  console.error('æµ‹è¯•å¤±è´¥:', err.message);
   process.exit(1);
 });

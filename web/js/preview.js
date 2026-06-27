@@ -1,5 +1,5 @@
 /* ============================================
-   Ô¤ÀÀÇø ¡ª iframe äÖÈ¾¡¢Éè±¸ÇĞ»»¡¢ÔªËØÑ¡ÖĞ¡¢°ó¶¨¸ßÁÁ
+   é¢„è§ˆåŒº â€” iframe æ¸²æŸ“ã€è®¾å¤‡åˆ‡æ¢ã€å…ƒç´ é€‰ä¸­ã€ç»‘å®šé«˜äº®
    ============================================ */
 window.FPPreview = (function () {
   var _iframe = null;
@@ -7,19 +7,19 @@ window.FPPreview = (function () {
   var _frameEl = null;
   var _selectOverlay = null;
   var _currentDevice = 'desktop';
-  var _boundSelectors = [];   // ÒÑ°ó¶¨µÄÑ¡ÔñÆ÷ÁĞ±í
+  var _boundSelectors = [];   // å·²ç»‘å®šçš„é€‰æ‹©å™¨åˆ—è¡¨
 
-  /* ---- Ê¾ÀıÒ³Ãæ HTML ---- */
+  /* ---- ç¤ºä¾‹é¡µé¢ HTML ---- */
   var DEMO_BODY = ''
     + '<nav class="navbar" style="padding:16px 24px; background:#1a1a2e;">'
-    +   '<button class="btn-login" style="padding:8px 20px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer;font-size:14px;">µÇÂ¼</button>'
+    +   '<button class="btn-login" style="padding:8px 20px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer;font-size:14px;">ç™»å½•</button>'
     + '</nav>'
     + '<main style="padding:32px 24px;">'
-    +   '<h1 style="font-size:16px; color:#eaeaed;">»¶Ó­Ê¹ÓÃÇ°¶ËÔ¤ÀÀ</h1>'
-    +   '<div class="card" style="margin-top:16px; padding:24px; background:#1e1e24; border-radius:10px; color:#9494a0;">ÕâÊÇÒ»¸öÊ¾Àı¿¨Æ¬</div>'
+    +   '<h1 style="font-size:16px; color:#eaeaed;">æ¬¢è¿ä½¿ç”¨å‰ç«¯é¢„è§ˆ</h1>'
+    +   '<div class="card" style="margin-top:16px; padding:24px; background:#1e1e24; border-radius:10px; color:#9494a0;">è¿™æ˜¯ä¸€ä¸ªç¤ºä¾‹å¡ç‰‡</div>'
     + '</main>';
 
-  /* ---- ×¢Èëµ½ iframe ÄÚµÄÔªËØÑ¡ÖĞ½Å±¾ ---- */
+  /* ---- æ³¨å…¥åˆ° iframe å†…çš„å…ƒç´ é€‰ä¸­è„šæœ¬ ---- */
   var INJECT_SCRIPT = ''
     + '(function(){'
     +   'document.addEventListener("click",function(e){'
@@ -37,7 +37,7 @@ window.FPPreview = (function () {
     +   '},true);'
     + '})();';
 
-  /* ================== ³õÊ¼»¯ ================== */
+  /* ================== åˆå§‹åŒ– ================== */
   function _init() {
     _iframe = document.getElementById('previewIframe');
     _emptyEl = document.getElementById('previewEmpty');
@@ -48,20 +48,20 @@ window.FPPreview = (function () {
     _initMessageListener();
     _initScreenshotListener();
 
-    // Ä¬ÈÏäÖÈ¾Ê¾ÀıÒ³Ãæ
+    // é»˜è®¤æ¸²æŸ“ç¤ºä¾‹é¡µé¢
     _renderDemo();
 
-    console.log('[FPPreview] ÒÑ³õÊ¼»¯');
+    console.log('[FPPreview] å·²åˆå§‹åŒ–');
   }
 
-  /* ================== Ñ¡ÖĞÖ¸Ê¾²ã ================== */
+  /* ================== é€‰ä¸­æŒ‡ç¤ºå±‚ ================== */
   function _createSelectOverlay() {
     _selectOverlay = document.createElement('div');
     _selectOverlay.className = 'preview-select-overlay hidden';
     _frameEl.appendChild(_selectOverlay);
   }
 
-  /* ================== Éè±¸ÇĞ»» ================== */
+  /* ================== è®¾å¤‡åˆ‡æ¢ ================== */
   function _initDeviceSwitcher() {
     var switcher = document.getElementById('deviceSwitcher');
     if (!switcher) return;
@@ -89,20 +89,20 @@ window.FPPreview = (function () {
         _currentDevice = 'mobile';
       }
 
-      console.log('[FPPreview] Éè±¸ÇĞ»» ¡ú', _currentDevice);
+      console.log('[FPPreview] è®¾å¤‡åˆ‡æ¢ â†’', _currentDevice);
     });
   }
 
-  /* ================== postMessage ¼àÌı ================== */
+  /* ================== postMessage ç›‘å¬ ================== */
   function _initMessageListener() {
     window.addEventListener('message', function (e) {
       var data = e.data;
       if (!data || data.type !== 'element_select') return;
 
-      console.log('[FPPreview] ÔªËØÑ¡ÖĞ:', data);
+      console.log('[FPPreview] å…ƒç´ é€‰ä¸­:', data);
       _showSelectOverlay();
 
-      // ´æ´¢µ±Ç°Ñ¡ÖĞĞÅÏ¢£¬¹©ºóĞø Task£¨ÓÒ²àÃæ°å£©Ê¹ÓÃ
+      // å­˜å‚¨å½“å‰é€‰ä¸­ä¿¡æ¯ï¼Œä¾›åç»­ Taskï¼ˆå³ä¾§é¢æ¿ï¼‰ä½¿ç”¨
       window.__fpSelectedElement = data;
     });
   }
@@ -110,14 +110,14 @@ window.FPPreview = (function () {
   function _showSelectOverlay() {
     if (!_selectOverlay) return;
     _selectOverlay.classList.remove('hidden');
-    // 3 Ãëºó×Ô¶¯Òş²Ø
+    // 3 ç§’åè‡ªåŠ¨éšè—
     clearTimeout(_selectOverlay._hideTimer);
     _selectOverlay._hideTimer = setTimeout(function () {
       _selectOverlay.classList.add('hidden');
     }, 3000);
   }
 
-  /* ================== ¹¹½¨ÍêÕûÎÄµµ ================== */
+  /* ================== æ„å»ºå®Œæ•´æ–‡æ¡£ ================== */
   function _buildSrcdoc(html, css, js) {
     var highlightCSS = _buildHighlightCSS();
 
@@ -134,7 +134,7 @@ window.FPPreview = (function () {
       + '</body></html>';
   }
 
-  /* ================== °ó¶¨¸ßÁÁ CSS ================== */
+  /* ================== ç»‘å®šé«˜äº® CSS ================== */
   function _buildHighlightCSS() {
     if (!_boundSelectors || _boundSelectors.length === 0) return '';
     var css = '';
@@ -147,7 +147,7 @@ window.FPPreview = (function () {
     return css;
   }
 
-  /** Ë¢ĞÂ¸ßÁÁ£¨µ±±êÇ©°ó¶¨±ä»¯Ê±µ÷ÓÃ£© */
+  /** åˆ·æ–°é«˜äº®ï¼ˆå½“æ ‡ç­¾ç»‘å®šå˜åŒ–æ—¶è°ƒç”¨ï¼‰ */
   function refreshHighlight() {
     var mods = FPStore.getAll();
     _boundSelectors = [];
@@ -156,7 +156,7 @@ window.FPPreview = (function () {
         _boundSelectors.push(mods[i].bindSelector);
       }
     }
-    // ÖØĞÂäÖÈ¾ÒÔÓ¦ÓÃĞÂµÄ¸ßÁÁ CSS
+    // é‡æ–°æ¸²æŸ“ä»¥åº”ç”¨æ–°çš„é«˜äº® CSS
     if (_lastCode) {
       _render(_lastCode, true);
     }
@@ -164,11 +164,11 @@ window.FPPreview = (function () {
 
   var _lastCode = null;
 
-  /* ================== äÖÈ¾´úÂë ================== */
-    /* ================== ´íÎóÃæ°å ================== */
+  /* ================== æ¸²æŸ“ä»£ç  ================== */
+    /* ================== é”™è¯¯é¢æ¿ ================== */
   function _showError(title, detail) {
     if (!_frameEl) return;
-    // ÒÆ³ı¾É´íÎó
+    // ç§»é™¤æ—§é”™è¯¯
     var old = _frameEl.querySelector('.preview-error');
     if (old) old.remove();
 
@@ -179,7 +179,7 @@ window.FPPreview = (function () {
       + (detail ? '<div class="preview-error-detail">' + detail + '</div>' : '');
     _frameEl.appendChild(el);
 
-    // 5 Ãëºó×Ô¶¯ÏûÊ§
+    // 5 ç§’åè‡ªåŠ¨æ¶ˆå¤±
     setTimeout(function () { el.remove(); }, 5000);
   }
 
@@ -189,20 +189,20 @@ window.FPPreview = (function () {
     if (old) old.remove();
   }
 
-  /* ================== ½ØÍ¼Ö§³Ö£¨Ç°¶Ë canvas API£© ================== */
+  /* ================== æˆªå›¾æ”¯æŒï¼ˆå‰ç«¯ canvas APIï¼‰ ================== */
   function _initScreenshotListener() {
     if (!window.FPWS) return;
     FPWS.on('screenshot_request', function (data) {
       var requestId = data.requestId;
-      // Ê¹ÓÃ html2canvas »ò¼òµ¥·µ»Ø
-      // MVP ½×¶Î£º³¢ÊÔÍ¨¹ı iframe canvas ½ØÍ¼
+      // ä½¿ç”¨ html2canvas æˆ–ç®€å•è¿”å›
+      // MVP é˜¶æ®µï¼šå°è¯•é€šè¿‡ iframe canvas æˆªå›¾
       try {
         var iframeDoc = _iframe.contentDocument || _iframe.contentWindow.document;
         var svgData = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect fill="#888" width="1" height="1"/></svg>';
         var base64 = 'data:image/svg+xml;base64,' + btoa(svgData);
         FPWS.send('screenshot_result', { requestId: requestId, imageBase64: base64 });
       } catch (e) {
-        console.warn('[FPPreview] ½ØÍ¼Ê§°Ü:', e);
+        console.warn('[FPPreview] æˆªå›¾å¤±è´¥:', e);
         FPWS.send('screenshot_result', { requestId: requestId, imageBase64: '' });
       }
     });
@@ -220,21 +220,21 @@ window.FPPreview = (function () {
     _iframe.srcdoc = srcdoc;
     _hideError();
 
-    // ÇĞ»»µ½Ô¤ÀÀÌ¬
+    // åˆ‡æ¢åˆ°é¢„è§ˆæ€
     if (_emptyEl) _emptyEl.classList.add('hidden');
     if (_frameEl) _frameEl.classList.remove('hidden');
 
     if (!isRefresh) {
-      console.log('[FPPreview] ÒÑäÖÈ¾Ô¤ÀÀ');
+      console.log('[FPPreview] å·²æ¸²æŸ“é¢„è§ˆ');
     }
   }
 
-  /* ================== Ä¬ÈÏÊ¾Àı ================== */
+  /* ================== é»˜è®¤ç¤ºä¾‹ ================== */
   function _renderDemo() {
     _render({ html: DEMO_BODY, css: '', js: '' });
   }
 
-  /* ================== Çå¿Õ ================== */
+  /* ================== æ¸…ç©º ================== */
   function _clear() {
     if (_iframe) _iframe.srcdoc = '';
     if (_emptyEl) _emptyEl.classList.remove('hidden');
@@ -243,7 +243,7 @@ window.FPPreview = (function () {
     _boundSelectors = [];
   }
 
-  /* ================== ¹«¿ª API ================== */
+  /* ================== å…¬å¼€ API ================== */
   return {
     init: _init,
     render: _render,

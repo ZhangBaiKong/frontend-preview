@@ -1,41 +1,41 @@
 /* ============================================
-   È«¾ÖÑùÊ½¡¢CSS ±äÁ¿¡¢»ù´¡²¼¾Ö
+   å…¨å±€æ ·å¼ã€CSS å˜é‡ã€åŸºç¡€å¸ƒå±€
    ============================================ */
 
 :root {
-  /* ±³¾°É« */
+  /* èƒŒæ™¯è‰² */
   --bg-primary: #0a0a0b;
   --bg-secondary: #121214;
   --bg-tertiary: #1a1a1e;
   --bg-elevated: #222228;
 
-  /* ±ß¿ò */
+  /* è¾¹æ¡† */
   --border: #28282e;
 
-  /* ÎÄ×Ö */
+  /* æ–‡å­— */
   --text-primary: #eaeaed;
   --text-secondary: #9494a0;
   --text-muted: #555560;
 
-  /* Ç¿µ÷É« */
+  /* å¼ºè°ƒè‰² */
   --accent: #4a6cf7;
   --accent-hover: #3b5de6;
   --accent-glow: rgba(74, 108, 247, 0.15);
 
-  /* ×´Ì¬É« */
+  /* çŠ¶æ€è‰² */
   --success: #34d399;
   --warning: #fbbf24;
   --danger: #f87171;
   --ai: #a78bfa;
 
-  /* ×ÖÌå */
+  /* å­—ä½“ */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
 
-  /* ¶¯»­ */
+  /* åŠ¨ç”» */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* ³ß´ç */
+  /* å°ºå¯¸ */
   --topbar-height: 48px;
   --panel-width: 380px;
   --modline-height: 180px;
@@ -62,7 +62,7 @@ body {
   background: var(--bg-primary);
   -webkit-font-smoothing: antialiased;
 
-  /* CSS Grid ËÄ²ã²¼¾Ö */
+  /* CSS Grid å››å±‚å¸ƒå±€ */
   display: grid;
   grid-template-rows: var(--topbar-height) 1fr var(--modline-height) var(--timeline-height);
   grid-template-areas:
@@ -72,24 +72,24 @@ body {
     "timeline";
 }
 
-/* ¹ö¶¯Ìõ */
+/* æ»šåŠ¨æ¡ */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-/* Òş²Ø¹¤¾ßÀà */
+/* éšè—å·¥å…·ç±» */
 .hidden { display: none !important; }
 
-/* ====== Ö÷ÇøÓò£¨Grid µÚ¶ş²ã£© ====== */
+/* ====== ä¸»åŒºåŸŸï¼ˆGrid ç¬¬äºŒå±‚ï¼‰ ====== */
 .main-area {
   grid-area: main;
   display: flex;
-  min-height: 0;      /* ¹Ø¼ü£ºÔÊĞí flex ×ÓÏîÊÕËõµ½±ÈÄÚÈİ¸üĞ¡ */
+  min-height: 0;      /* å…³é”®ï¼šå…è®¸ flex å­é¡¹æ”¶ç¼©åˆ°æ¯”å†…å®¹æ›´å° */
   overflow: hidden;
 }
 
-/* ====== ¶¥À¸ ====== */
+/* ====== é¡¶æ  ====== */
 .topbar {
   grid-area: topbar;
   display: flex;
@@ -128,7 +128,7 @@ body {
   gap: 8px;
 }
 
-/* ====== Éè±¸ÇĞ»»°´Å¥×é ====== */
+/* ====== è®¾å¤‡åˆ‡æ¢æŒ‰é’®ç»„ ====== */
 .device-switcher {
   display: flex;
   gap: 2px;
@@ -163,7 +163,7 @@ body {
   box-shadow: 0 1px 4px rgba(74, 108, 247, 0.3);
 }
 
-/* ====== °´Å¥ ====== */
+/* ====== æŒ‰é’® ====== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -191,7 +191,7 @@ body {
   transform: scale(0.97);
 }
 
-/* Ghost °´Å¥£¨¶¥À¸ÓÃ£© */
+/* Ghost æŒ‰é’®ï¼ˆé¡¶æ ç”¨ï¼‰ */
 .btn-ghost {
   border-color: transparent;
   background: transparent;
@@ -208,7 +208,7 @@ body {
   background: var(--bg-elevated);
 }
 
-/* ====== WebSocket ×´Ì¬ ====== */
+/* ====== WebSocket çŠ¶æ€ ====== */
 .ws-status {
   font-size: 8px;
   color: var(--danger);
@@ -220,7 +220,7 @@ body {
   color: var(--success);
 }
 
-/* ====== »ÕÕÂ ====== */
+/* ====== å¾½ç«  ====== */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -263,7 +263,7 @@ body {
 }
 
 /* ====================================================
-   È«¾Ö±³¾°ÎÆÀí£¨CSS noise overlay£©
+   å…¨å±€èƒŒæ™¯çº¹ç†ï¼ˆCSS noise overlayï¼‰
    ==================================================== */
 body::before {
   content: '';
@@ -277,7 +277,7 @@ body::before {
 }
 
 /* ====================================================
-   °´Å¥ hover letter-spacing Î¢±ä
+   æŒ‰é’® hover letter-spacing å¾®å˜
    ==================================================== */
 .btn,
 .btn-send,
@@ -292,7 +292,7 @@ body::before {
 }
 
 /* ====================================================
-   ¹ö¶¯ÌõÑùÊ½Í³Ò»£¨4px ¿í£¬Ô²½Ç£¬ÉîÉ«£©
+   æ»šåŠ¨æ¡æ ·å¼ç»Ÿä¸€ï¼ˆ4px å®½ï¼Œåœ†è§’ï¼Œæ·±è‰²ï¼‰
    ==================================================== */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -300,7 +300,7 @@ body::before {
 ::-webkit-scrollbar-thumb:hover { background: #555560; }
 
 /* ====================================================
-   WebSocket Á¬½Ó×´Ì¬Ô²µãÑÕÉ«
+   WebSocket è¿æ¥çŠ¶æ€åœ†ç‚¹é¢œè‰²
    ==================================================== */
 .ws-status.connected {
   color: var(--success);
@@ -327,7 +327,7 @@ body::before {
 }
 
 /* ====================================================
-   WebSocket Á¬½ÓÊ§°ÜÈ«ÆÁÌáÊ¾
+   WebSocket è¿æ¥å¤±è´¥å…¨å±æç¤º
    ==================================================== */
 .ws-banner {
   position: fixed;
@@ -396,7 +396,7 @@ body::before {
 }
 
 /* ====================================================
-   Ô¤ÀÀäÖÈ¾´íÎóÃæ°å
+   é¢„è§ˆæ¸²æŸ“é”™è¯¯é¢æ¿
    ==================================================== */
 .preview-error {
   position: absolute;

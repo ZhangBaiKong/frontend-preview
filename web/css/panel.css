@@ -1,5 +1,5 @@
 /* ============================================
-   ÓÒ²àÃæ°åÑùÊ½
+   å³ä¾§é¢æ¿æ ·å¼
    ============================================ */
 
 .panel {
@@ -12,7 +12,7 @@
   min-height: 0;
 }
 
-/* ====== Tab À¸ ====== */
+/* ====== Tab æ  ====== */
 .panel-tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
@@ -48,7 +48,7 @@
   border-bottom-color: var(--accent);
 }
 
-/* ====== Ãæ°åÄÚÈİ ====== */
+/* ====== é¢æ¿å†…å®¹ ====== */
 .panel-content {
   flex: 1;
   overflow-y: auto;
@@ -66,7 +66,7 @@
   flex-direction: column;
 }
 
-/* Ãæ°å¿Õ×´Ì¬ */
+/* é¢æ¿ç©ºçŠ¶æ€ */
 .panel-empty {
   display: flex;
   flex-direction: column;
@@ -94,7 +94,7 @@
   font-size: 13px;
 }
 
-/* ====== ´úÂë±à¼­Æ÷ ====== */
+/* ====== ä»£ç ç¼–è¾‘å™¨ ====== */
 .code-editor {
   display: flex;
   flex-direction: column;
@@ -130,7 +130,7 @@
   overflow: hidden;
 }
 
-/* ĞĞºÅ */
+/* è¡Œå· */
 .code-line-numbers {
   width: 40px;
   min-width: 40px;
@@ -160,7 +160,7 @@
   color: var(--accent);
 }
 
-/* ´úÂë textarea */
+/* ä»£ç  textarea */
 .code-textarea {
   flex: 1;
   resize: none;
@@ -190,7 +190,7 @@
   color: var(--accent);
 }
 
-/* ====== ÊôĞÔÃæ°å ====== */
+/* ====== å±æ€§é¢æ¿ ====== */
 .props-panel {
   padding: 12px 16px;
 }
@@ -346,7 +346,7 @@
   text-align: right;
 }
 
-/* ====== ±à¼­Ãæ°å ====== */
+/* ====== ç¼–è¾‘é¢æ¿ ====== */
 .edit-panel {
   display: flex;
   flex-direction: column;

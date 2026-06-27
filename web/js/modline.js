@@ -1,67 +1,67 @@
 /* ============================================
-   ĞŞ¸ÄÏß ¡ª äÖÈ¾¡¢ÍÏ×§ÅÅĞò¡¢·¢ËÍ¡¢×´Ì¬Á÷×ª
+   ä¿®æ”¹çº¿ â€” æ¸²æŸ“ã€æ‹–æ‹½æ’åºã€å‘é€ã€çŠ¶æ€æµè½¬
    ============================================ */
 window.FPModLine = (function () {
   var _track = null;
   var _countEl = null;
   var _btnSend = null;
-  var _isSending = false;      // ÕıÔÚ·¢ËÍÖĞ
-  var _sequentialQueue = [];   // Ë³Ğò·¢ËÍ¶ÓÁĞ
+  var _isSending = false;      // æ­£åœ¨å‘é€ä¸­
+  var _sequentialQueue = [];   // é¡ºåºå‘é€é˜Ÿåˆ—
 
-  /* ---- ÍÏ×§×´Ì¬ ---- */
+  /* ---- æ‹–æ‹½çŠ¶æ€ ---- */
   var _dragIdx = -1;
   var _dropIdx = -1;
 
-  /* ================== ³õÊ¼»¯ ================== */
+  /* ================== åˆå§‹åŒ– ================== */
   function init() {
     _track   = document.getElementById('modlineTrack');
     _countEl = document.getElementById('modlineCount');
     _btnSend = document.getElementById('btnSend');
 
-    // ¶©ÔÄ store ±ä¸ü ¡ú ÖØĞÂäÖÈ¾
+    // è®¢é˜… store å˜æ›´ â†’ é‡æ–°æ¸²æŸ“
     FPStore.subscribe(_onStoreChange);
 
-    // Ìí¼Ó°´Å¥ ¡ú ´ò¿ªµ¯´°
+    // æ·»åŠ æŒ‰é’® â†’ æ‰“å¼€å¼¹çª—
     var btnAdd = document.getElementById('btnAddMod');
     if (btnAdd) {
       btnAdd.addEventListener('click', function () {
         if (_isSending) {
-        alert('ÇëµÈ´ıµ±Ç°ĞŞ¸Ä´¦ÀíÍê³É');
+        alert('è¯·ç­‰å¾…å½“å‰ä¿®æ”¹å¤„ç†å®Œæˆ');
         return;
       }
       FPModal.open();
       });
     }
 
-    // ·¢ËÍ°´Å¥
+    // å‘é€æŒ‰é’®
     if (_btnSend) {
       _btnSend.addEventListener('click', _handleSend);
     }
 
-    // ÊÂ¼şÎ¯ÍĞ£ºÉ¾³ı + ±êÇ©µã»÷
+    // äº‹ä»¶å§”æ‰˜ï¼šåˆ é™¤ + æ ‡ç­¾ç‚¹å‡»
     if (_track) {
       _track.addEventListener('click', _onTrackClick);
     }
 
-    // ¼àÌı·şÎñ¶Ë·µ»ØµÄĞŞ¸ÄÈ·ÈÏ
+    // ç›‘å¬æœåŠ¡ç«¯è¿”å›çš„ä¿®æ”¹ç¡®è®¤
     _initServerListeners();
 
-    console.log('[FPModLine] ÒÑ³õÊ¼»¯');
+    console.log('[FPModLine] å·²åˆå§‹åŒ–');
   }
 
-  /* ================== Store ±ä¸ü»Øµ÷ ================== */
+  /* ================== Store å˜æ›´å›è°ƒ ================== */
   function _onStoreChange() {
     render();
     _updateSendButton();
     _updateCounter();
   }
 
-  /* ================== äÖÈ¾ ================== */
+  /* ================== æ¸²æŸ“ ================== */
   function render() {
     if (!_track) return;
     var mods = FPStore.getAll();
 
-    // ÒÆ³ı¾É±êÇ©£¨±£Áô .btn-add ºÍ .seq-prompt£©
+    // ç§»é™¤æ—§æ ‡ç­¾ï¼ˆä¿ç•™ .btn-add å’Œ .seq-promptï¼‰
     var old = _track.querySelectorAll('.modtag');
     for (var i = 0; i < old.length; i++) {
       old[i].remove();
@@ -69,7 +69,7 @@ window.FPModLine = (function () {
 
     var btnAdd = _track.querySelector('.btn-add');
 
-    // ´´½¨ĞÂ±êÇ©²¢²åÈë
+    // åˆ›å»ºæ–°æ ‡ç­¾å¹¶æ’å…¥
     for (var j = 0; j < mods.length; j++) {
       var el = FPModTag.create(mods[j], j);
       _track.insertBefore(el, btnAdd);
@@ -79,17 +79,17 @@ window.FPModLine = (function () {
     _updateSendButton();
   }
 
-  /* ================== ¼ÆÊıÆ÷¸üĞÂ ================== */
+  /* ================== è®¡æ•°å™¨æ›´æ–° ================== */
   function _updateCounter() {
     if (!_countEl) return;
     var mods = FPStore.getAll();
     var total = mods.length;
     if (total === 0) {
-      _countEl.textContent = '0 ¸öĞŞ¸Ä';
+      _countEl.textContent = '0 ä¸ªä¿®æ”¹';
       return;
     }
 
-    // ·Ö¶Î¼ÆÊı
+    // åˆ†æ®µè®¡æ•°
     var pending = 0, processing = 0, sent = 0, applied = 0;
     for (var i = 0; i < mods.length; i++) {
       var s = mods[i].status;
@@ -100,15 +100,15 @@ window.FPModLine = (function () {
     }
 
     var parts = [];
-    if (pending > 0)    parts.push(pending + ' ´ı·¢ËÍ');
-    if (processing > 0) parts.push(processing + ' ´¦ÀíÖĞ');
-    if (sent > 0)       parts.push(sent + ' ÒÑ·¢ËÍ');
-    if (applied > 0)    parts.push(applied + ' ÒÑÓ¦ÓÃ');
+    if (pending > 0)    parts.push(pending + ' å¾…å‘é€');
+    if (processing > 0) parts.push(processing + ' å¤„ç†ä¸­');
+    if (sent > 0)       parts.push(sent + ' å·²å‘é€');
+    if (applied > 0)    parts.push(applied + ' å·²åº”ç”¨');
 
-    _countEl.textContent = parts.length > 0 ? parts.join(' / ') : total + ' ¸öĞŞ¸Ä';
+    _countEl.textContent = parts.length > 0 ? parts.join(' / ') : total + ' ä¸ªä¿®æ”¹';
   }
 
-  /* ================== ·¢ËÍ°´Å¥×´Ì¬ ================== */
+  /* ================== å‘é€æŒ‰é’®çŠ¶æ€ ================== */
   function _updateSendButton() {
     if (!_btnSend) return;
     var pendingMods = FPStore.getModsByStatus(FPStore.STATUS.PENDING);
@@ -116,12 +116,12 @@ window.FPModLine = (function () {
     if (_isSending) {
       _btnSend.disabled = true;
       _btnSend.classList.add('btn-send--sending');
-      _btnSend.innerHTML = '<span class="btn-send-spinner"></span>´¦ÀíÖĞ...';
+      _btnSend.innerHTML = '<span class="btn-send-spinner"></span>å¤„ç†ä¸­...';
       return;
     }
 
     _btnSend.classList.remove('btn-send--sending');
-    _btnSend.innerHTML = '·¢ËÍĞŞ¸Ä';
+    _btnSend.innerHTML = 'å‘é€ä¿®æ”¹';
 
     if (pendingMods.length === 0) {
       _btnSend.disabled = true;
@@ -132,7 +132,7 @@ window.FPModLine = (function () {
     }
   }
 
-  /* ================== ·¢ËÍÂß¼­ ================== */
+  /* ================== å‘é€é€»è¾‘ ================== */
   function _handleSend() {
     if (_isSending) return;
     var pendingMods = FPStore.getModsByStatus(FPStore.STATUS.PENDING);
@@ -148,34 +148,34 @@ window.FPModLine = (function () {
     }
   }
 
-  /* ---- È«²¿·¢ËÍ ---- */
+  /* ---- å…¨éƒ¨å‘é€ ---- */
   function _sendBatch(mods) {
     _isSending = true;
     _updateSendButton();
 
-    // ËùÓĞ pending ¡ú sent
+    // æ‰€æœ‰ pending â†’ sent
     var ids = [];
     for (var i = 0; i < mods.length; i++) {
       FPStore.updateMod(mods[i].id, { status: FPStore.STATUS.SENT });
       ids.push(mods[i].id);
     }
 
-    // Í¨¹ı WebSocket ·¢ËÍµ½ Server
+    // é€šè¿‡ WebSocket å‘é€åˆ° Server
     var sent = FPWS.send('batch_modifications', {
       modifications: mods.map(function (m) {
         return { id: m.id, label: m.label, detail: m.detail, bindSelector: m.bindSelector };
       })
     });
 
-    // Èç¹ûÎ´Á¬½Ó£¬3 Ãëºó×Ô¶¯ applied£¨±¾µØÄ£Äâ£©
+    // å¦‚æœæœªè¿æ¥ï¼Œ3 ç§’åè‡ªåŠ¨ appliedï¼ˆæœ¬åœ°æ¨¡æ‹Ÿï¼‰
     if (!sent) {
-      console.log('[FPModLine] WS Î´Á¬½Ó£¬±¾µØÄ£Äâ applied');
+      console.log('[FPModLine] WS æœªè¿æ¥ï¼Œæœ¬åœ°æ¨¡æ‹Ÿ applied');
       setTimeout(function () {
         _applyBatchResult(ids);
       }, 3000);
     }
 
-    console.log('[FPModLine] È«²¿·¢ËÍ:', ids.length, '¸ö');
+    console.log('[FPModLine] å…¨éƒ¨å‘é€:', ids.length, 'ä¸ª');
   }
 
   function _applyBatchResult(ids) {
@@ -188,10 +188,10 @@ window.FPModLine = (function () {
     _isSending = false;
     _showSendSuccess();
     _updateSendButton();
-    console.log('[FPModLine] È«²¿ÒÑÓ¦ÓÃ');
+    console.log('[FPModLine] å…¨éƒ¨å·²åº”ç”¨');
   }
 
-  /* ---- Ë³Ğò·¢ËÍ ---- */
+  /* ---- é¡ºåºå‘é€ ---- */
   function _sendSequential(mods) {
     _sequentialQueue = mods.map(function (m) { return m.id; });
     _isSending = true;
@@ -204,24 +204,24 @@ window.FPModLine = (function () {
       _removeSeqPrompt();
       _showSendSuccess();
       _updateSendButton();
-      console.log('[FPModLine] Ë³Ğò·¢ËÍÈ«²¿Íê³É');
+      console.log('[FPModLine] é¡ºåºå‘é€å…¨éƒ¨å®Œæˆ');
       return;
     }
 
     var nextId = _sequentialQueue[0];
     var mod = FPStore.getById(nextId);
     if (!mod) {
-      // ÒÑ±»É¾³ı£¬Ìø¹ı
+      // å·²è¢«åˆ é™¤ï¼Œè·³è¿‡
       _sequentialQueue.shift();
       _sendNextInQueue();
       return;
     }
 
-    // pending ¡ú processing
+    // pending â†’ processing
     FPStore.updateMod(nextId, { status: FPStore.STATUS.PROCESSING });
     _updateSendButton();
 
-    // ·¢ËÍµ½ Server
+    // å‘é€åˆ° Server
     var totalPending = _sequentialQueue.length;
     var sent = FPWS.send('sequential_modification', {
       modification: { id: mod.id, label: mod.label, detail: mod.detail, bindSelector: mod.bindSelector },
@@ -229,28 +229,28 @@ window.FPModLine = (function () {
       hasMore: totalPending > 1
     });
 
-    // Èç¹ûÎ´Á¬½Ó£¬1.5 Ãëºó±¾µØÄ£Äâ
+    // å¦‚æœæœªè¿æ¥ï¼Œ1.5 ç§’åæœ¬åœ°æ¨¡æ‹Ÿ
     if (!sent) {
-      console.log('[FPModLine] WS Î´Á¬½Ó£¬±¾µØÄ£Äâµ¥Ìõ applied');
+      console.log('[FPModLine] WS æœªè¿æ¥ï¼Œæœ¬åœ°æ¨¡æ‹Ÿå•æ¡ applied');
       setTimeout(function () {
         _handleSingleApplied(nextId);
       }, 1500);
     }
 
-    console.log('[FPModLine] Ë³Ğò·¢ËÍ:', mod.label);
+    console.log('[FPModLine] é¡ºåºå‘é€:', mod.label);
   }
 
   function _handleSingleApplied(id) {
     var mod = FPStore.getById(id);
     if (!mod) return;
 
-    // processing ¡ú applied
+    // processing â†’ applied
     FPStore.updateMod(id, { status: FPStore.STATUS.APPLIED });
 
-    // ´Ó¶ÓÁĞÒÆ³ı
+    // ä»é˜Ÿåˆ—ç§»é™¤
     _sequentialQueue.shift();
 
-    // Èç¹û»¹ÓĞ´ı´¦ÀíµÄ£¬ÏÔÊ¾ÌáÊ¾Ìõ
+    // å¦‚æœè¿˜æœ‰å¾…å¤„ç†çš„ï¼Œæ˜¾ç¤ºæç¤ºæ¡
     if (_sequentialQueue.length > 0) {
       var total = FPStore.getAll().length;
       var appliedCount = FPStore.getModsByStatus(FPStore.STATUS.APPLIED).length;
@@ -262,34 +262,34 @@ window.FPModLine = (function () {
     }
   }
 
-  /* ================== Ë³ĞòÌáÊ¾Ìõ ================== */
+  /* ================== é¡ºåºæç¤ºæ¡ ================== */
   function _showSeqPrompt(doneNum, total) {
     _removeSeqPrompt();
 
     var bar = document.createElement('div');
     bar.className = 'seq-prompt';
-    bar.innerHTML = '<span class="seq-prompt-text">µÚ ' + doneNum + ' ²½ÒÑÍê³É£¬·¢ËÍÏÂÒ»²½£¿</span>'
-      + '<button class="seq-prompt-btn seq-prompt-btn--continue">¼ÌĞø</button>'
-      + '<button class="seq-prompt-btn seq-prompt-btn--skip">È«²¿Ìø¹ı</button>';
+    bar.innerHTML = '<span class="seq-prompt-text">ç¬¬ ' + doneNum + ' æ­¥å·²å®Œæˆï¼Œå‘é€ä¸‹ä¸€æ­¥ï¼Ÿ</span>'
+      + '<button class="seq-prompt-btn seq-prompt-btn--continue">ç»§ç»­</button>'
+      + '<button class="seq-prompt-btn seq-prompt-btn--skip">å…¨éƒ¨è·³è¿‡</button>';
 
-    // ¼ÌĞø
+    // ç»§ç»­
     bar.querySelector('.seq-prompt-btn--continue').addEventListener('click', function () {
       _removeSeqPrompt();
       _sendNextInQueue();
     });
 
-    // È«²¿Ìø¹ı
+    // å…¨éƒ¨è·³è¿‡
     bar.querySelector('.seq-prompt-btn--skip').addEventListener('click', function () {
       _sequentialQueue = [];
       _isSending = false;
       _removeSeqPrompt();
       _updateSendButton();
-      console.log('[FPModLine] ÓÃ»§Ìø¹ıÊ£ÓàĞŞ¸Ä');
+      console.log('[FPModLine] ç”¨æˆ·è·³è¿‡å‰©ä½™ä¿®æ”¹');
     });
 
     _track.parentNode.insertBefore(bar, _track.nextSibling);
 
-    // µ­Èë
+    // æ·¡å…¥
     requestAnimationFrame(function () { bar.classList.add('seq-prompt--visible'); });
   }
 
@@ -298,11 +298,11 @@ window.FPModLine = (function () {
     if (old) old.remove();
   }
 
-  /* ================== ·¢ËÍ³É¹¦ÌáÊ¾ ================== */
+  /* ================== å‘é€æˆåŠŸæç¤º ================== */
   function _showSendSuccess() {
     if (!_btnSend) return;
     _btnSend.classList.remove('btn-send--sending', 'btn-send--disabled');
-    _btnSend.innerHTML = 'ÒÑ·¢ËÍ ?';
+    _btnSend.innerHTML = 'å·²å‘é€ ?';
     _btnSend.disabled = true;
     _btnSend.classList.add('btn-send--success');
     setTimeout(function () {
@@ -311,15 +311,15 @@ window.FPModLine = (function () {
     }, 2000);
   }
 
-  /* ================== ·şÎñ¶ËÏìÓ¦¼àÌı ================== */
+  /* ================== æœåŠ¡ç«¯å“åº”ç›‘å¬ ================== */
   function _initServerListeners() {
-    // È«²¿·¢ËÍ ¡ú ÅúÁ¿È·ÈÏ
+    // å…¨éƒ¨å‘é€ â†’ æ‰¹é‡ç¡®è®¤
     FPWS.on('batch_applied', function (data) {
       var ids = data.ids || [];
       _applyBatchResult(ids);
     });
 
-    // Ë³Ğò·¢ËÍ ¡ú µ¥ÌõÈ·ÈÏ
+    // é¡ºåºå‘é€ â†’ å•æ¡ç¡®è®¤
     FPWS.on('single_applied', function (data) {
       if (data.id) {
         _handleSingleApplied(data.id);
@@ -327,9 +327,9 @@ window.FPModLine = (function () {
     });
   }
 
-  /* ================== ÊÂ¼şÎ¯ÍĞ ================== */
+  /* ================== äº‹ä»¶å§”æ‰˜ ================== */
   function _onTrackClick(e) {
-    // É¾³ı°´Å¥
+    // åˆ é™¤æŒ‰é’®
     var removeBtn = e.target.closest('.modtag-remove');
     if (removeBtn) {
       var tag = removeBtn.closest('.modtag');
@@ -337,39 +337,39 @@ window.FPModLine = (function () {
       return;
     }
 
-    // ±êÇ©¿¨Æ¬µã»÷ ¡ú ´ò¿ªÄÚÁª±à¼­
+    // æ ‡ç­¾å¡ç‰‡ç‚¹å‡» â†’ æ‰“å¼€å†…è”ç¼–è¾‘
     var modtag = e.target.closest('.modtag');
     if (modtag && !e.target.closest('.modtag-remove')) {
       FPInlineEdit.open(modtag.dataset.id, modtag);
     }
   }
 
-  /* ================== É¾³ıÈ·ÈÏ ================== */
+  /* ================== åˆ é™¤ç¡®è®¤ ================== */
   function _handleDelete(id) {
     var mod = FPStore.getById(id);
     if (!mod) return;
 
-    // pending / processing / sent / reverted ¡ú Ö±½ÓÉ¾³ı
+    // pending / processing / sent / reverted â†’ ç›´æ¥åˆ é™¤
     if (mod.status !== FPStore.STATUS.APPLIED) {
       FPStore.removeMod(id);
       return;
     }
 
-    // applied ×´Ì¬ ¡ú È·ÈÏ
+    // applied çŠ¶æ€ â†’ ç¡®è®¤
     var mods = FPStore.getAll();
     var idx = -1;
     for (var i = 0; i < mods.length; i++) {
       if (mods[i].id === id) { idx = i; break; }
     }
     var stepNum = idx + 1;
-    var msg = 'µÚ ' + stepNum + ' ²½¡¸' + mod.label + '¡¹ÒÑÓ¦ÓÃ£¬É¾³ı½«»ØÍË´ËĞŞ¸Ä¡£È·¶¨£¿';
+    var msg = 'ç¬¬ ' + stepNum + ' æ­¥ã€Œ' + mod.label + 'ã€å·²åº”ç”¨ï¼Œåˆ é™¤å°†å›é€€æ­¤ä¿®æ”¹ã€‚ç¡®å®šï¼Ÿ';
 
     if (window.confirm(msg)) {
       FPStore.removeMod(id);
     }
   }
 
-  /* ================== ÍÏ×§ÅÅĞò ================== */
+  /* ================== æ‹–æ‹½æ’åº ================== */
   function initDrag() {
     if (!_track) return;
 
@@ -440,7 +440,7 @@ window.FPModLine = (function () {
     }
   }
 
-  /* ================== µ¼³ö ================== */
+  /* ================== å¯¼å‡º ================== */
   return {
     init: function () {
       init();

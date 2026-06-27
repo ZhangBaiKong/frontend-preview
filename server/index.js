@@ -1,6 +1,6 @@
 /* ============================================
-   Express + WebSocket + MCP Èë¿Ú
-   ¶Ë¿Ú 3000
+   Express + WebSocket + MCP å…¥å£
+   ç«¯å£ 3000
    ============================================ */
 const http = require('http');
 const express = require('express');
@@ -15,22 +15,22 @@ const wss = new WebSocketServer({ server });
 
 const PORT = process.env.PORT || 3000;
 
-/* ================== ¾²Ì¬ÎÄ¼ş & ÖĞ¼ä¼ş ================== */
+/* ================== é™æ€æ–‡ä»¶ & ä¸­é—´ä»¶ ================== */
 
 app.use(express.static(path.join(__dirname, '..', 'web')));
 app.use(express.json());
 
-/* ================== ½¡¿µ¼ì²é ================== */
+/* ================== å¥åº·æ£€æŸ¥ ================== */
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '0.1.0', wsClients: clients.size });
 });
 
-/* ================== WebSocket ¿Í»§¶Ë¹ÜÀí ================== */
+/* ================== WebSocket å®¢æˆ·ç«¯ç®¡ç† ================== */
 
 const clients = new Set();
 
-/** ¹ã²¥ÏûÏ¢µ½ËùÓĞÒÑÁ¬½ÓµÄ Web Ç°¶Ë */
+/** å¹¿æ’­æ¶ˆæ¯åˆ°æ‰€æœ‰å·²è¿æ¥çš„ Web å‰ç«¯ */
 function broadcast(type, payload) {
   const msg = JSON.stringify({ type, payload });
   for (const client of clients) {
@@ -40,14 +40,14 @@ function broadcast(type, payload) {
   }
 }
 
-/** ·¢ËÍÏûÏ¢µ½µ¥¸ö WS ¿Í»§¶Ë */
+/** å‘é€æ¶ˆæ¯åˆ°å•ä¸ª WS å®¢æˆ·ç«¯ */
 function _sendTo(ws, type, payload) {
   if (ws.readyState === 1) {
     ws.send(JSON.stringify({ type, payload }));
   }
 }
 
-/* ================== ½ØÍ¼»Øµ÷¹ÜÀí ================== */
+/* ================== æˆªå›¾å›è°ƒç®¡ç† ================== */
 
 const _screenshotCallbacks = {};
 
@@ -59,7 +59,7 @@ function unregisterScreenshotCallback(requestId) {
   delete _screenshotCallbacks[requestId];
 }
 
-/* ================== ¹²Ïí×´Ì¬ ================== */
+/* ================== å…±äº«çŠ¶æ€ ================== */
 
 const sharedState = {
   broadcast,
@@ -68,98 +68,98 @@ const sharedState = {
   unregisterScreenshotCallback
 };
 
-/* ================== MCP Server ³õÊ¼»¯ ================== */
+/* ================== MCP Server åˆå§‹åŒ– ================== */
 
 const mcp = new MCPServer(sharedState);
 
-// HTTP POST ´«Êä
+// HTTP POST ä¼ è¾“
 mcp.registerRoutes(app);
 
-// stdio ´«Êä£¨µ±Í¨¹ı --stdio Æô¶¯Ê±£©
+// stdio ä¼ è¾“ï¼ˆå½“é€šè¿‡ --stdio å¯åŠ¨æ—¶ï¼‰
 if (process.argv.includes('--stdio')) {
   mcp.startStdio();
-  // stdio Ä£Ê½²»Æô¶¯ HTTP ·şÎñ
-  // µ«ÈÔÔÊĞí WS Á¬½ÓÓÃÓÚ²âÊÔ
+  // stdio æ¨¡å¼ä¸å¯åŠ¨ HTTP æœåŠ¡
+  // ä½†ä»å…è®¸ WS è¿æ¥ç”¨äºæµ‹è¯•
 }
 
-/* ================== WebSocket Á¬½Ó´¦Àí ================== */
+/* ================== WebSocket è¿æ¥å¤„ç† ================== */
 
 wss.on('connection', (ws) => {
   clients.add(ws);
-  console.log(`[WS] ¿Í»§¶ËÒÑÁ¬½Ó (¹² ${clients.size})`);
+  console.log(`[WS] å®¢æˆ·ç«¯å·²è¿æ¥ (å…± ${clients.size})`);
 
   ws.on('message', (data) => {
     try {
       const msg = JSON.parse(data);
       _handleWSMessage(ws, msg);
     } catch (err) {
-      console.warn('[WS] ÏûÏ¢½âÎöÊ§°Ü:', err.message);
+      console.warn('[WS] æ¶ˆæ¯è§£æå¤±è´¥:', err.message);
     }
   });
 
   ws.on('close', () => {
     clients.delete(ws);
-    console.log(`[WS] ¿Í»§¶Ë¶Ï¿ª (Ê£Óà ${clients.size})`);
+    console.log(`[WS] å®¢æˆ·ç«¯æ–­å¼€ (å‰©ä½™ ${clients.size})`);
   });
 
   ws.on('error', (err) => {
-    console.warn('[WS] ´íÎó:', err.message);
+    console.warn('[WS] é”™è¯¯:', err.message);
   });
 });
 
 function _handleWSMessage(ws, msg) {
   const { type, payload, requestId } = msg;
-  console.log('[WS] ÊÕµ½ÏûÏ¢:', type);
+  console.log('[WS] æ”¶åˆ°æ¶ˆæ¯:', type);
 
   switch (type) {
 
-    /* ---- È«²¿·¢ËÍ ---- */
+    /* ---- å…¨éƒ¨å‘é€ ---- */
     case 'batch_modifications': {
       const mods = payload.modifications || [];
-      console.log(`[WS] È«²¿·¢ËÍ£ºÊÕµ½ ${mods.length} ¸öĞŞ¸Ä`);
+      console.log(`[WS] å…¨éƒ¨å‘é€ï¼šæ”¶åˆ° ${mods.length} ä¸ªä¿®æ”¹`);
 
-      // Ôİ´æÓÃ»§±à¼­¹© MCP get_user_edits Ê¹ÓÃ
+      // æš‚å­˜ç”¨æˆ·ç¼–è¾‘ä¾› MCP get_user_edits ä½¿ç”¨
       previewStore.setUserEdits(mods);
 
-      // Ä£Äâ 1.5s AI ´¦ÀíÑÓ³Ù
+      // æ¨¡æ‹Ÿ 1.5s AI å¤„ç†å»¶è¿Ÿ
       setTimeout(() => {
         const ids = mods.map(m => m.id);
         _sendTo(ws, 'batch_applied', { ids });
-        console.log(`[WS] È«²¿·¢ËÍ£ºÒÑ·µ»Ø ${ids.length} ¸öÈ·ÈÏ`);
+        console.log(`[WS] å…¨éƒ¨å‘é€ï¼šå·²è¿”å› ${ids.length} ä¸ªç¡®è®¤`);
       }, 1500);
       break;
     }
 
-    /* ---- Ë³Ğò·¢ËÍ ---- */
+    /* ---- é¡ºåºå‘é€ ---- */
     case 'sequential_modification': {
       const mod = payload.modification;
       const hasMore = payload.hasMore;
-      console.log(`[WS] Ë³Ğò·¢ËÍ£º´¦Àí "${mod.label}"£¬»¹ÓĞºóĞø: ${hasMore}`);
+      console.log(`[WS] é¡ºåºå‘é€ï¼šå¤„ç† "${mod.label}"ï¼Œè¿˜æœ‰åç»­: ${hasMore}`);
 
-      // ×·¼Óµ½ÓÃ»§±à¼­ÁĞ±í
+      // è¿½åŠ åˆ°ç”¨æˆ·ç¼–è¾‘åˆ—è¡¨
       const edits = previewStore.getUserEdits();
       const idx = edits.findIndex(e => e.id === mod.id);
       if (idx === -1) edits.push(mod);
       else edits[idx] = mod;
       previewStore.setUserEdits(edits);
 
-      // Ä£Äâ 1.5s AI ´¦ÀíÑÓ³Ù
+      // æ¨¡æ‹Ÿ 1.5s AI å¤„ç†å»¶è¿Ÿ
       setTimeout(() => {
         _sendTo(ws, 'single_applied', { id: mod.id, nextAvailable: hasMore });
-        console.log(`[WS] Ë³Ğò·¢ËÍ£ºÒÑÈ·ÈÏ "${mod.label}"`);
+        console.log(`[WS] é¡ºåºå‘é€ï¼šå·²ç¡®è®¤ "${mod.label}"`);
       }, 1500);
       break;
     }
 
-    /* ---- ¼æÈİ¾ÉĞ­Òé ---- */
+    /* ---- å…¼å®¹æ—§åè®® ---- */
     case 'user_edits': {
       previewStore.setUserEdits(payload.modifications || []);
       broadcast('edit_received', { count: (payload.modifications || []).length });
-      console.log(`[WS] ÊÕµ½ ${(payload.modifications || []).length} ¸öĞŞ¸Ä`);
+      console.log(`[WS] æ”¶åˆ° ${(payload.modifications || []).length} ä¸ªä¿®æ”¹`);
       break;
     }
 
-    /* ---- Ç°¶Ë·µ»Ø½ØÍ¼ ---- */
+    /* ---- å‰ç«¯è¿”å›æˆªå›¾ ---- */
     case 'screenshot_result': {
       const cb = _screenshotCallbacks[requestId || payload.requestId];
       if (cb) {
@@ -170,27 +170,27 @@ function _handleWSMessage(ws, msg) {
     }
 
     default:
-      console.log('[WS] Î´´¦ÀíµÄÏûÏ¢ÀàĞÍ:', type);
+      console.log('[WS] æœªå¤„ç†çš„æ¶ˆæ¯ç±»å‹:', type);
   }
 }
 
-/* ================== Æô¶¯·şÎñ ================== */
+/* ================== å¯åŠ¨æœåŠ¡ ================== */
 
-// ²»ÔÚ --stdio Ä£Ê½ÏÂ²Å´òÓ¡ HTTP Æô¶¯ĞÅÏ¢
+// ä¸åœ¨ --stdio æ¨¡å¼ä¸‹æ‰æ‰“å° HTTP å¯åŠ¨ä¿¡æ¯
 if (!process.argv.includes('--stdio')) {
   server.listen(PORT, () => {
-    console.log(`[Server] Ç°¶ËÔ¤ÀÀ·şÎñÒÑÆô¶¯`);
-    console.log(`[Server] Ç°¶ËÒ³Ãæ: http://localhost:${PORT}`);
+    console.log(`[Server] å‰ç«¯é¢„è§ˆæœåŠ¡å·²å¯åŠ¨`);
+    console.log(`[Server] å‰ç«¯é¡µé¢: http://localhost:${PORT}`);
     console.log(`[Server] WebSocket: ws://localhost:${PORT}`);
     console.log(`[Server] MCP (HTTP): http://localhost:${PORT}/mcp`);
   });
 } else {
-  // stdio Ä£Ê½ÈÔ¼àÌı¶Ë¿ÚÓÃÓÚ WS Á¬½Ó
+  // stdio æ¨¡å¼ä»ç›‘å¬ç«¯å£ç”¨äº WS è¿æ¥
   server.listen(PORT, () => {
-    console.error(`[Server] MCP stdio Ä£Ê½ + WS ¶Ë¿Ú ${PORT}`);
+    console.error(`[Server] MCP stdio æ¨¡å¼ + WS ç«¯å£ ${PORT}`);
   });
 }
 
-/* ================== µ¼³ö ================== */
+/* ================== å¯¼å‡º ================== */
 
 module.exports = { broadcast, clients, mcp, sharedState };
