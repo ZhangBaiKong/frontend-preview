@@ -1,0 +1,106 @@
+﻿/* ============================================
+   修改线样式
+   ============================================ */
+
+.modline-area {
+  background: var(--bg-mid);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  height: var(--modline-height);
+  display: flex;
+  flex-direction: column;
+}
+
+.modline-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.modline-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modline-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modline-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.send-mode {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-send {
+  padding: 5px 14px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  border-radius: 5px;
+}
+
+.btn-send:hover {
+  background: var(--accent-hover);
+}
+
+/* 标签轨道 */
+.modline-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+  flex: 1;
+}
+
+/* 添加按钮 */
+.btn-add {
+  flex-shrink: 0;
+  width: 100px;
+  height: 60px;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+
+.btn-add:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(74, 108, 247, 0.05);
+}
+
+/* 时间线区域（预留） */
+.timeline-area {
+  background: var(--bg-light);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+}
+
+.timeline-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.timeline-placeholder p {
+  color: var(--text-muted);
+  font-size: 12px;
+}

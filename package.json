@@ -1,0 +1,17 @@
+﻿{
+  "name": "frontend-preview",
+  "version": "0.1.0",
+  "description": "AI Agent 前端实时预览与反馈工具",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "ws": "^8.18.0"
+  },
+  "keywords": ["ai", "preview", "mcp", "frontend"],
+  "license": "MIT"
+}
+
