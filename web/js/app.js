@@ -22,10 +22,34 @@
 
     // 监听标签状态更新
     FPWS.on('edit_status', function (data) {
-      FPStore.update(data.id, { status: data.status });
+      FPStore.updateMod(data.id, { status: data.status });
     });
 
+    // ---- 初始化示例标签 ----
+    _loadSampleMods();
+
     console.log('[App] 所有模块已初始化');
+  }
+
+  function _loadSampleMods() {
+    FPStore.addMod({
+      label:        '把登录按钮背景改为红色',
+      bindSelector: '.btn-login',
+      status:       FPStore.STATUS.PENDING
+    });
+
+    FPStore.addMod({
+      label:        '所有标题字体改大',
+      detail:       '从16px改为20px',
+      status:       FPStore.STATUS.PENDING
+    });
+
+    FPStore.addMod({
+      label:        '给卡片加阴影',
+      bindSelector: '.card',
+      detail:       '轻微投影',
+      status:       FPStore.STATUS.APPLIED
+    });
   }
 
   // DOM ready

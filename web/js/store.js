@@ -2,80 +2,119 @@
    状态管理 — modifications 数组、CRUD、快照栈
    ============================================ */
 window.FPStore = (function () {
-  let _mods = [];          // 当前修改标签列表
-  let _snapshots = [];     // 代码快照栈（回退用）
-  let _listeners = [];     // 状态变更监听器
+  var _mods = [];
+  var _snapshots = [];
+  var _listeners = [];
 
-  function _notify() {
-    _listeners.forEach(function (fn) { fn(_mods); });
+  /* ---- 状态枚举 ---- */
+  var STATUS = {
+    PENDING:    'pending',
+    PROCESSING: 'processing',
+    SENT:       'sent',
+    APPLIED:    'applied',
+    REVERTED:   'reverted'
+  };
+
+  /* ---- 工具函数 ---- */
+  function _genId() {
+    return 'mod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
   }
 
-  return {
-    /** 获取所有修改标签 */
-    getAll: function () { return _mods.slice(); },
+  function _notify() {
+    for (var i = 0; i < _listeners.length; i++) {
+      try { _listeners[i](_mods); } catch (e) { console.error(e); }
+    }
+  }
 
-    /** 根据 id 获取单个标签 */
+  function _reindex() {
+    for (var i = 0; i < _mods.length; i++) {
+      _mods[i].order = i;
+    }
+  }
+
+  /* ---- 公开 API ---- */
+  return {
+    STATUS: STATUS,
+
+    /** 获取所有修改标签（按 order 排序） */
+    getAll: function () {
+      return _mods.slice().sort(function (a, b) { return a.order - b.order; });
+    },
+
+    /** 根据 id 获取 */
     getById: function (id) {
-      return _mods.find(function (m) { return m.id === id; }) || null;
+      for (var i = 0; i < _mods.length; i++) {
+        if (_mods[i].id === id) return _mods[i];
+      }
+      return null;
+    },
+
+    /** 按状态过滤 */
+    getModsByStatus: function (status) {
+      return _mods.filter(function (m) { return m.status === status; });
     },
 
     /** 添加修改标签 */
-    add: function (mod) {
-      var item = Object.assign({
-        id: 'mod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        title: '',
-        description: '',
-        type: 'edit',        // edit | add | delete | style
-        target: '',          // CSS 选择器或元素描述
-        status: 'pending',   // pending | sending | done | error
-        createdAt: Date.now()
-      }, mod);
+    addMod: function (data) {
+      var item = {
+        id:           _genId(),
+        label:        data.label || '新修改',
+        detail:       data.detail || '',
+        bindSelector: data.bindSelector || '',
+        status:       data.status || STATUS.PENDING,
+        order:        _mods.length
+      };
       _mods.push(item);
       _notify();
       return item;
     },
 
     /** 更新修改标签 */
-    update: function (id, changes) {
-      var idx = _mods.findIndex(function (m) { return m.id === id; });
-      if (idx === -1) return null;
-      Object.assign(_mods[idx], changes);
-      _notify();
-      return _mods[idx];
+    updateMod: function (id, changes) {
+      for (var i = 0; i < _mods.length; i++) {
+        if (_mods[i].id === id) {
+          Object.assign(_mods[i], changes);
+          _notify();
+          return _mods[i];
+        }
+      }
+      return null;
     },
 
     /** 删除修改标签 */
-    remove: function (id) {
-      var idx = _mods.findIndex(function (m) { return m.id === id; });
-      if (idx === -1) return false;
-      _mods.splice(idx, 1);
-      _notify();
-      return true;
+    removeMod: function (id) {
+      for (var i = 0; i < _mods.length; i++) {
+        if (_mods[i].id === id) {
+          _mods.splice(i, 1);
+          _reindex();
+          _notify();
+          return true;
+        }
+      }
+      return false;
     },
 
-    /** 重排标签顺序 */
-    reorder: function (fromIdx, toIdx) {
+    /** 重排：把 fromIdx 位置的标签移到 toIdx 位置 */
+    reorderMods: function (fromIdx, toIdx) {
+      if (fromIdx === toIdx) return;
       if (fromIdx < 0 || fromIdx >= _mods.length) return;
       if (toIdx < 0 || toIdx >= _mods.length) return;
-      var item = _mods.splice(fromIdx, 1)[0];
-      _mods.splice(toIdx, 0, item);
+      var sorted = this.getAll();
+      var item = sorted.splice(fromIdx, 1)[0];
+      sorted.splice(toIdx, 0, item);
+      _mods = sorted;
+      _reindex();
       _notify();
     },
 
-    /** 保存代码快照 */
-    pushSnapshot: function (snapshot) {
-      _snapshots.push(Object.assign({ timestamp: Date.now() }, snapshot));
+    /* ---- 快照 ---- */
+    pushSnapshot: function (snap) {
+      _snapshots.push(Object.assign({ timestamp: Date.now() }, snap));
     },
-
-    /** 弹出最近快照 */
-    popSnapshot: function () {
-      return _snapshots.pop() || null;
-    },
-
-    /** 获取快照栈（只读） */
+    popSnapshot: function () { return _snapshots.pop() || null; },
     getSnapshots: function () { return _snapshots.slice(); },
 
-    /** 监听状态变更 */
+    /* ---- 订阅 ---- */
     subscribe: function (fn) {
       _listeners.push(fn);
       return function () {
@@ -83,7 +122,7 @@ window.FPStore = (function () {
       };
     },
 
-    /** 清空所有状态（调试用） */
+    /* ---- 调试 ---- */
     clear: function () {
       _mods = [];
       _snapshots = [];
