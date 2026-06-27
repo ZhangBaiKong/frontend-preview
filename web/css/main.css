@@ -49,7 +49,11 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
+  height: 100%;
+}
+
+body {
   height: 100%;
   overflow: hidden;
   font-family: var(--font-sans);
@@ -76,6 +80,14 @@ html, body {
 
 /* 隐藏工具类 */
 .hidden { display: none !important; }
+
+/* ====== 主区域（Grid 第二层） ====== */
+.main-area {
+  grid-area: main;
+  display: flex;
+  min-height: 0;      /* 关键：允许 flex 子项收缩到比内容更小 */
+  overflow: hidden;
+}
 
 /* ====== 顶栏 ====== */
 .topbar {
