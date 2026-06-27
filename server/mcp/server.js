@@ -1,94 +1,168 @@
-ï»¿/* ============================================
-   MCP åè®®å®ç°ï¼ˆinitialize / tools/list / tools/callï¼‰
+/* ============================================
+   MCP Server ¡ª JSON-RPC 2.0 Ğ­ÒéÊµÏÖ
+   Ö§³Ö HTTP POST£¨Express Â·ÓÉ£©ºÍ stdio ´«Êä
    ============================================ */
 
-const { toolDefinitions, handleToolCall } = require('./tools');
+const { toolDefinitions, createToolHandler } = require('./tools');
 
-/**
- * ç®€æ˜“ MCP Serverï¼ˆåŸºäº HTTP POSTï¼‰
- * MVP é˜¶æ®µä¸å¼•å…¥å®Œæ•´ SDKï¼Œæ‰‹åŠ¨å®ç°æ ¸å¿ƒåè®®
- */
 class MCPServer {
-  constructor(broadcastFn) {
-    this.broadcast = broadcastFn;
-    this._userEdits = [];
+  /**
+   * @param {object} sharedState  ¹²Ïí×´Ì¬¶ÔÏó
+   * @param {function} sharedState.broadcast       WS ¹ã²¥
+   * @param {function} sharedState.getUserEdits    »ñÈ¡ÓÃ»§±à¼­
+   * @param {function} sharedState.registerScreenshotCallback
+   * @param {function} sharedState.unregisterScreenshotCallback
+   */
+  constructor(sharedState) {
+    this.sharedState = sharedState;
+    this.handleToolCall = createToolHandler(sharedState);
+    this._initialized = false;
   }
+
+  /* ================== HTTP POST ´«Êä ================== */
 
   /**
-   * æ³¨å†Œ Express è·¯ç”±
+   * ×¢²á Express Â·ÓÉ£¨/mcp Èë¿Ú£©
    */
   registerRoutes(app) {
-    // MCP åè®®å…¥å£
-    app.post('/mcp', (req, res) => {
-      const message = req.body;
-      this._handleMessage(message, res);
-    });
-
-    // MCP SSE é€šçŸ¥ç«¯ç‚¹ï¼ˆé¢„ç•™ï¼‰
-    app.get('/mcp/events', (req, res) => {
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive'
-      });
-      res.write('data: {"type":"connected"}\n\n');
+    app.post('/mcp', async (req, res) => {
+      try {
+        const response = await this._handleRequest(req.body);
+        res.json(response);
+      } catch (err) {
+        res.json(this._errorResponse(req.body && req.body.id, -32603, err.message));
+      }
     });
   }
 
-  _handleMessage(message, res) {
-    const { method, params, id } = message;
+  /* ================== stdio ´«Êä ================== */
+
+  /**
+   * Æô¶¯ stdio Ä£Ê½£¨¹© Codex / Claude Desktop Á¬½Ó£©
+   * ´Ó stdin ¶ÁÈ¡ JSON-RPC 2.0 ÇëÇó£¬Ğ´ÏìÓ¦µ½ stdout
+   */
+  startStdio() {
+    let buffer = '';
+
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', async (chunk) => {
+      buffer += chunk;
+
+      // MCP stdio Ê¹ÓÃ»»ĞĞ·Ö¸ôµÄ JSON-RPC ÏûÏ¢
+      const lines = buffer.split('\n');
+      buffer = lines.pop(); // ±£Áô²»ÍêÕûµÄ×îºóÒ»ĞĞ
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+
+        try {
+          const request = JSON.parse(trimmed);
+          const response = await this._handleRequest(request);
+          // stdio ÏìÓ¦£ºJSON + »»ĞĞ
+          process.stdout.write(JSON.stringify(response) + '\n');
+        } catch (err) {
+          const errResp = this._errorResponse(null, -32700, 'Parse error: ' + err.message);
+          process.stdout.write(JSON.stringify(errResp) + '\n');
+        }
+      }
+    });
+
+    process.stdin.on('end', () => {
+      process.exit(0);
+    });
+
+    console.error('[MCP] stdio Ä£Ê½ÒÑÆô¶¯£¬µÈ´ı¿Í»§¶ËÁ¬½Ó...');
+  }
+
+  /* ================== ºËĞÄĞ­Òé´¦Àí ================== */
+
+  async _handleRequest(request) {
+    const { method, params, id, jsonrpc } = request;
+
+    // JSON-RPC 2.0 Ğ£Ñé
+    if (jsonrpc !== '2.0') {
+      return this._errorResponse(id, -32600, 'Invalid Request: jsonrpc must be "2.0"');
+    }
 
     switch (method) {
       case 'initialize':
-        return this._respond(res, id, {
-          protocolVersion: '2024-11-05',
-          capabilities: {
-            tools: { listChanged: false }
-          },
-          serverInfo: {
-            name: 'frontend-preview',
-            version: '0.1.0'
-          }
-        });
-
-      case 'tools/list':
-        return this._respond(res, id, {
-          tools: toolDefinitions
-        });
-
-      case 'tools/call': {
-        const { name, arguments: args } = params;
-        try {
-          const result = handleToolCall(name, args || {}, this.broadcast);
-          return this._respond(res, id, {
-            content: [{ type: 'text', text: JSON.stringify(result) }]
-          });
-        } catch (err) {
-          return this._respond(res, id, {
-            content: [{ type: 'text', text: JSON.stringify({ error: err.message }) }],
-            isError: true
-          });
-        }
-      }
+        return this._handleInitialize(id, params);
 
       case 'notifications/initialized':
-        // å®¢æˆ·ç«¯åˆå§‹åŒ–å®Œæˆé€šçŸ¥ï¼Œæ— éœ€å“åº”
-        return;
+        // ¿Í»§¶ËÈ·ÈÏ£¬ÎŞ id = notification£¬²»»Ø¸´
+        this._initialized = true;
+        return null;
+
+      case 'tools/list':
+        return this._handleToolsList(id);
+
+      case 'tools/call':
+        return await this._handleToolsCall(id, params);
+
+      case 'ping':
+        return this._successResponse(id, {});
 
       default:
-        return this._respond(res, id, {
-          error: { code: -32601, message: 'æœªçŸ¥æ–¹æ³•: ' + method }
-        });
+        return this._errorResponse(id, -32601, 'Method not found: ' + method);
     }
   }
 
-  _respond(res, id, result) {
-    res.json({ jsonrpc: '2.0', id, result });
+  /* ---- initialize ---- */
+  _handleInitialize(id, params) {
+    this._initialized = true;
+    return this._successResponse(id, {
+      protocolVersion: '2024-11-05',
+      capabilities: {
+        tools: { listChanged: false }
+      },
+      serverInfo: {
+        name: 'frontend-preview',
+        version: '0.1.0'
+      }
+    });
   }
 
-  /** è®¾ç½®ç”¨æˆ·ç¼–è¾‘æ•°æ®ï¼ˆç”± WebSocket æ¨¡å—è°ƒç”¨ï¼‰ */
-  setUserEdits(edits) {
-    this._userEdits = edits;
+  /* ---- tools/list ---- */
+  _handleToolsList(id) {
+    return this._successResponse(id, {
+      tools: toolDefinitions
+    });
+  }
+
+  /* ---- tools/call ---- */
+  async _handleToolsCall(id, params) {
+    const { name, arguments: args } = params || {};
+
+    if (!name) {
+      return this._errorResponse(id, -32602, 'Missing tool name');
+    }
+
+    try {
+      const result = await this.handleToolCall(name, args || {});
+      return this._successResponse(id, {
+        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }]
+      });
+    } catch (err) {
+      return this._successResponse(id, {
+        content: [{ type: 'text', text: JSON.stringify({ error: err.message }) }],
+        isError: true
+      });
+    }
+  }
+
+  /* ================== JSON-RPC ÏìÓ¦¹¹½¨ ================== */
+
+  _successResponse(id, result) {
+    return { jsonrpc: '2.0', id, result };
+  }
+
+  _errorResponse(id, code, message) {
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code, message }
+    };
   }
 }
 

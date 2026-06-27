@@ -1,90 +1,100 @@
-ï»¿/* ============================================
-   é¢„è§ˆä»£ç å­˜å‚¨å’Œåˆ†å‘
+/* ============================================
+   Ô¤ÀÀ´úÂë´æ´¢ºÍ·Ö·¢
    ============================================ */
 
 let _latestPreview = null;
 let _previewId = 0;
 let _userEdits = [];
 
-// å†…ç½®æ¨¡æ¿
+// ÄÚÖÃÄ£°å
 const _templates = [
   {
     id: 'blank',
-    name: 'ç©ºç™½é¡µé¢',
-    category: 'basic',
-    description: 'ä¸€ä¸ªç©ºç™½çš„ HTML é¡µé¢',
-    code: { html: '<h1>Hello World</h1>', css: 'body { font-family: sans-serif; padding: 40px; }', js: '' }
+    name: '¿Õ°×Ò³Ãæ',
+    category: 'page',
+    description: 'Ò»¸ö¿Õ°×µÄ HTML Ò³Ãæ£¬ÊÊºÏ´ÓÁã¿ªÊ¼',
+    code: {
+      html: '<h1 style="font-family:sans-serif;padding:40px;">Hello World</h1>',
+      css: 'body { margin: 0; font-family: sans-serif; }',
+      js: ''
+    }
   },
   {
     id: 'landing',
-    name: 'ç€é™†é¡µ',
-    category: 'basic',
-    description: 'ç®€å•çš„ç€é™†é¡µæ¨¡æ¿',
+    name: '×ÅÂ½Ò³',
+    category: 'page',
+    description: '¼ò½àµÄ²úÆ·×ÅÂ½Ò³£¬°üº¬ header¡¢ÌØĞÔÁĞ±íºÍ footer',
     code: {
-      html: '<header><h1>æ¬¢è¿ä½¿ç”¨</h1><p>è¿™æ˜¯ä¸€ä¸ªç€é™†é¡µæ¨¡æ¿</p></header><main><section><h2>ç‰¹æ€§</h2><ul><li>ç®€æ´</li><li>å¿«é€Ÿ</li><li>å“åº”å¼</li></ul></section></main><footer><p>&copy; 2026</p></footer>',
-      css: 'body{margin:0;font-family:sans-serif;color:#333}header{background:#4a6cf7;color:#fff;padding:60px 20px;text-align:center}main{max-width:800px;margin:0 auto;padding:40px 20px}footer{text-align:center;padding:20px;color:#666}',
+      html: '<header style="background:linear-gradient(135deg,#4a6cf7,#7c3aed);color:#fff;padding:80px 20px;text-align:center;"><h1 style="font-size:2.5rem;margin:0;">»¶Ó­Ê¹ÓÃ</h1><p style="opacity:0.85;margin-top:12px;">Ò»¸ö¼ò½à¸ßĞ§µÄ×ÅÂ½Ò³Ä£°å</p><button style="margin-top:24px;padding:12px 32px;background:#fff;color:#4a6cf7;border:none;border-radius:8px;font-size:16px;cursor:pointer;">Á¢¼´¿ªÊ¼</button></header><main style="max-width:800px;margin:0 auto;padding:60px 20px;"><h2 style="text-align:center;">ºËĞÄÌØĞÔ</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px;"><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? ¿ìËÙ</h3><p style="color:#666;font-size:14px;">ºÁÃë¼¶ÈÈ¸üĞÂ</p></div><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? ¾«×¼</h3><p style="color:#666;font-size:14px;">ÏñËØ¼¶»¹Ô­Éè¼Æ¸å</p></div><div style="padding:24px;background:#f8f9fa;border-radius:12px;text-align:center;"><h3>?? Ğ­×÷</h3><p style="color:#666;font-size:14px;">AI Agent ÎŞ·ì¼¯³É</p></div></div></main><footer style="text-align:center;padding:40px;color:#999;font-size:14px;">? 2026 Frontend Preview</footer>',
+      css: '*{margin:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif}',
       js: ''
     }
   },
   {
     id: 'dashboard',
-    name: 'ä»ªè¡¨ç›˜',
-    category: 'admin',
-    description: 'ç®€å•çš„ä»ªè¡¨ç›˜å¸ƒå±€',
+    name: 'ÒÇ±íÅÌ',
+    category: 'component',
+    description: 'ºóÌ¨¹ÜÀíÒÇ±íÅÌ²¼¾Ö£¬°üº¬²à±ßÀ¸ºÍÊı¾İ¿¨Æ¬',
     code: {
-      html: '<div class="dashboard"><aside class="sidebar"><h2>èœå•</h2><ul><li>æ¦‚è§ˆ</li><li>æ•°æ®</li><li>è®¾ç½®</li></ul></aside><main class="content"><h1>ä»ªè¡¨ç›˜</h1><div class="cards"><div class="card"><h3>è®¿é—®é‡</h3><p>1,234</p></div><div class="card"><h3>ç”¨æˆ·æ•°</h3><p>567</p></div><div class="card"><h3>è½¬åŒ–ç‡</h3><p>12%</p></div></div></main></div>',
-      css: '*{margin:0;box-sizing:border-box}body{font-family:sans-serif}.dashboard{display:flex;min-height:100vh}.sidebar{width:200px;background:#1a1a2e;color:#fff;padding:20px}.sidebar ul{list-style:none;margin-top:16px}.sidebar li{padding:8px 0;cursor:pointer}.content{flex:1;padding:24px;background:#f5f5f5}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}.card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,0.1)}',
+      html: '<div style="display:flex;min-height:100vh;"><aside style="width:220px;background:#1a1a2e;color:#fff;padding:20px;"><h2 style="font-size:16px;opacity:0.7;">¹ÜÀíºóÌ¨</h2><ul style="list-style:none;margin-top:24px;padding:0;"><li style="padding:10px 12px;border-radius:6px;background:rgba(74,108,247,0.2);color:#4a6cf7;margin-bottom:4px;">?? ¸ÅÀÀ</li><li style="padding:10px 12px;color:#888;margin-bottom:4px;">?? ÓÃ»§</li><li style="padding:10px 12px;color:#888;margin-bottom:4px;">?? Êı¾İ</li><li style="padding:10px 12px;color:#888;">?? ÉèÖÃ</li></ul></aside><main style="flex:1;padding:24px;background:#f5f5f5;"><h1 style="font-size:20px;">ÒÇ±íÅÌ</h1><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;"><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">·ÃÎÊÁ¿</div><div style="font-size:28px;font-weight:700;margin-top:4px;">12,345</div></div><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">ÓÃ»§Êı</div><div style="font-size:28px;font-weight:700;margin-top:4px;">1,234</div></div><div style="background:#fff;padding:24px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);"><div style="color:#888;font-size:12px;">×ª»¯ÂÊ</div><div style="font-size:28px;font-weight:700;margin-top:4px;">8.5%</div></div></div></main></div>',
+      css: '*{margin:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif}',
       js: ''
     }
   }
 ];
 
 module.exports = {
-  /** ä¿å­˜é¢„è§ˆä»£ç  */
+  /** ±£´æÔ¤ÀÀ´úÂë */
   save(code) {
     _previewId++;
-    _latestPreview = { id: 'preview_' + _previewId, code, timestamp: Date.now() };
+    _latestPreview = { id: code.id || ('preview_' + _previewId), code, timestamp: Date.now() };
     return _latestPreview;
   },
 
-  /** è·å–æœ€æ–°é¢„è§ˆ ID */
+  /** »ñÈ¡×îĞÂÔ¤ÀÀ ID */
   getLatestId() {
     return _latestPreview ? _latestPreview.id : null;
   },
 
-  /** è·å–æœ€æ–°é¢„è§ˆä»£ç  */
+  /** »ñÈ¡×îĞÂÔ¤ÀÀ´úÂë */
   getLatest() {
     return _latestPreview;
   },
 
-  /** å­˜å‚¨ç”¨æˆ·ç¼–è¾‘ */
+  /** ´æ´¢ÓÃ»§±à¼­ */
   setUserEdits(edits) {
     _userEdits = edits;
   },
 
-  /** è·å–ç”¨æˆ·ç¼–è¾‘ */
+  /** »ñÈ¡ÓÃ»§±à¼­ */
   getUserEdits() {
     return _userEdits;
   },
 
-  /** è·å–æ¨¡æ¿åˆ—è¡¨ */
+  /** »ñÈ¡Ä£°åÁĞ±í */
   getTemplates(category) {
     if (category) {
       return _templates.filter(t => t.category === category);
     }
-    return _templates;
+    return _templates.map(t => ({
+      id: t.id, name: t.name, category: t.category, description: t.description
+    }));
   },
 
-  /** åº”ç”¨æ¨¡æ¿ */
+  /** ¸ù¾İ ID »ñÈ¡Ä£°å */
+  getTemplateById(id) {
+    return _templates.find(t => t.id === id) || null;
+  },
+
+  /** Ó¦ÓÃÄ£°å£¨¾É°æ¼æÈİ£© */
   applyTemplate(templateId, customizations) {
-    const tpl = _templates.find(t => t.id === templateId);
+    const tpl = this.getTemplateById(templateId);
     if (!tpl) return null;
     let code = Object.assign({}, tpl.code);
-    // åº”ç”¨è‡ªå®šä¹‰é…ç½®ï¼ˆç®€å•è¦†ç›–ï¼‰
     if (customizations) {
       if (customizations.html) code.html = customizations.html;
-      if (customizations.css) code.css = customizations.css;
-      if (customizations.js) code.js = customizations.js;
+      if (customizations.css)  code.css  = customizations.css;
+      if (customizations.js)   code.js   = customizations.js;
     }
     return this.save(code).code;
   }

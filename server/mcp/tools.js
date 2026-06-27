@@ -1,110 +1,163 @@
-ï»¿/* ============================================
-   MCP å·¥å…·å®šä¹‰å’Œå¤„ç†é€»è¾‘
+/* ============================================
+   MCP ¹¤¾ß¶¨ÒåºÍ´¦ÀíÂß¼­
+   5 ¸öºËÐÄ¹¤¾ß£ºpreview_code / get_user_edits / get_templates / apply_template / get_screenshot
    ============================================ */
 
+const crypto = require('crypto');
 const previewStore = require('../sandbox/preview');
 
 /**
- * å·¥å…·å®šä¹‰åˆ—è¡¨ï¼ˆä¾› MCP server ä½¿ç”¨ï¼‰
+ * ¹¤¾ß¶¨ÒåÁÐ±í£¨MCP tools/list ·µ»Ø£©
  */
 const toolDefinitions = [
   {
     name: 'preview_code',
-    description: 'å°†å‰ç«¯ä»£ç æŽ¨é€åˆ° Web é¢„è§ˆæ¸²æŸ“',
+    description: '½«Ç°¶Ë´úÂëÍÆËÍµ½ Web Ç°¶ËÊµÊ±äÖÈ¾Ô¤ÀÀ¡£Agent Éú³É HTML/CSS/JS ºóµ÷ÓÃ´Ë¹¤¾ß£¬´úÂë»áÍ¨¹ý WebSocket ÍÆËÍ¸øä¯ÀÀÆ÷ÖÐµÄ iframe äÖÈ¾¡£',
     inputSchema: {
       type: 'object',
       properties: {
-        html: { type: 'string', description: 'HTML å†…å®¹' },
-        css: { type: 'string', description: 'CSS æ ·å¼' },
-        js: { type: 'string', description: 'JavaScript ä»£ç ' },
-        framework: { type: 'string', description: 'æ¡†æž¶ç±»åž‹ï¼ˆå¯é€‰ï¼‰' }
+        html:  { type: 'string', description: 'HTML ÄÚÈÝ' },
+        css:   { type: 'string', description: 'CSS ÑùÊ½£¨¿ÉÑ¡£©' },
+        js:    { type: 'string', description: 'JavaScript ´úÂë£¨¿ÉÑ¡£©' },
+        framework: { type: 'string', description: '¿ò¼ÜÀàÐÍ£ºvanilla / react / vue£¨MVP ½öÖ§³Ö vanilla£©' }
       },
       required: ['html']
     }
   },
   {
     name: 'get_user_edits',
-    description: 'èŽ·å–ç”¨æˆ·åœ¨ä¿®æ”¹çº¿ä¸­çš„æ‰€æœ‰ä¿®æ”¹æ ‡ç­¾',
+    description: '»ñÈ¡ÓÃ»§ÔÚÐÞ¸ÄÏßÖÐÌí¼ÓµÄËùÓÐÐÞ¸Ä±êÇ©¡£Ã¿¸ö±êÇ©°üº¬ÃèÊö¡¢ÏêÏ¸ËµÃ÷¡¢°ó¶¨Ñ¡ÔñÆ÷ºÍ×´Ì¬¡£Agent ÓÃ´Ë¹¤¾ß»ñÈ¡ÓÃ»§µÄÐÞ¸Ä·´À¡¡£',
     inputSchema: { type: 'object', properties: {} }
   },
   {
     name: 'get_templates',
-    description: 'èŽ·å–å¯ç”¨æ¨¡æ¿åˆ—è¡¨',
+    description: '»ñÈ¡¿ÉÓÃµÄÄÚÖÃÄ£°åÁÐ±í¡£¿É°´·ÖÀà¹ýÂË¡£',
     inputSchema: {
       type: 'object',
       properties: {
-        category: { type: 'string', description: 'æ¨¡æ¿åˆ†ç±»ï¼ˆå¯é€‰ï¼‰' }
+        category: {
+          type: 'string',
+          enum: ['page', 'component', 'theme'],
+          description: 'Ä£°å·ÖÀà£¨¿ÉÑ¡£©£ºpage=Ò³ÃæÄ£°å / component=×é¼þÄ£°å / theme=Ö÷ÌâÄ£°å'
+        }
       }
     }
   },
   {
     name: 'apply_template',
-    description: 'åº”ç”¨æ¨¡æ¿åˆ°å½“å‰é¡¹ç›®',
+    description: 'Ó¦ÓÃÒ»¸öÄÚÖÃÄ£°åµ½µ±Ç°Ô¤ÀÀ¡£»ñÈ¡Ä£°å´úÂëºóÍÆËÍ¸øÇ°¶ËäÖÈ¾¡£¿ÉÍ¨¹ý customizations ¸²¸Ç²¿·ÖÄÚÈÝ¡£',
     inputSchema: {
       type: 'object',
       properties: {
-        templateId: { type: 'string', description: 'æ¨¡æ¿ ID' },
-        customizations: { type: 'object', description: 'è‡ªå®šä¹‰é…ç½®ï¼ˆå¯é€‰ï¼‰' }
+        templateId:      { type: 'string', description: 'Ä£°å ID£¨Í¨¹ý get_templates »ñÈ¡£©' },
+        customizations:  { type: 'object', description: '×Ô¶¨Òå¸²¸Ç£¨¿ÉÑ¡£©£º{ html?, css?, js? }' }
       },
       required: ['templateId']
     }
   },
   {
     name: 'get_screenshot',
-    description: 'èŽ·å–å½“å‰é¢„è§ˆæˆªå›¾',
+    description: '»ñÈ¡µ±Ç° Web Ç°¶ËÔ¤ÀÀµÄ½ØÍ¼£¨base64 PNG£©¡£MVP ½×¶ÎÓÉÇ°¶Ë canvas ½ØÍ¼ºóÍ¨¹ý WebSocket ·µ»Ø¡£',
     inputSchema: {
       type: 'object',
       properties: {
-        width: { type: 'number', description: 'æˆªå›¾å®½åº¦' },
-        height: { type: 'number', description: 'æˆªå›¾é«˜åº¦' }
+        width:  { type: 'number', description: '½ØÍ¼¿í¶È£¨Ä¬ÈÏ 1280£©' },
+        height: { type: 'number', description: '½ØÍ¼¸ß¶È£¨Ä¬ÈÏ 800£©' }
       }
     }
   }
 ];
 
 /**
- * å¤„ç†å·¥å…·è°ƒç”¨
+ * ´´½¨¹¤¾ß´¦ÀíÆ÷£¨ÐèÒª¹²Ïí×´Ì¬£ºbroadcast º¯Êý + ÓÃ»§±à¼­Êý¾Ý£©
  */
-function handleToolCall(name, args, broadcast) {
-  switch (name) {
-    case 'preview_code': {
-      const code = {
-        html: args.html || '',
-        css: args.css || '',
-        js: args.js || '',
-        framework: args.framework || 'vanilla'
-      };
-      previewStore.save(code);
-      // é€šè¿‡ WebSocket æŽ¨é€åˆ°å‰ç«¯
-      broadcast('preview_code', code);
-      return { success: true, previewId: previewStore.getLatestId() };
-    }
+function createToolHandler(sharedState) {
+  /**
+   * ´¦Àíµ¥¸ö¹¤¾ßµ÷ÓÃ
+   * @param {string} name  ¹¤¾ßÃû³Æ
+   * @param {object} args  ¹¤¾ß²ÎÊý
+   * @returns {object}     ¹¤¾ß·µ»Ø½á¹û
+   */
+  return function handleToolCall(name, args) {
+    switch (name) {
 
-    case 'get_user_edits': {
-      // è¿”å›žæš‚å­˜çš„ç”¨æˆ·ç¼–è¾‘ï¼ˆåŽç»­ä»Ž WebSocket ä¼šè¯èŽ·å–ï¼‰
-      return { modifications: previewStore.getUserEdits() };
-    }
+      /* ---------- ¹¤¾ß 1: preview_code ---------- */
+      case 'preview_code': {
+        const code = {
+          html: args.html || '',
+          css:  args.css  || '',
+          js:   args.js   || '',
+          framework: args.framework || 'vanilla'
+        };
+        const previewId = 'preview_' + crypto.randomUUID().slice(0, 8);
+        previewStore.save({ id: previewId, ...code });
 
-    case 'get_templates': {
-      const templates = previewStore.getTemplates(args.category);
-      return { templates };
-    }
+        // ÍÆËÍµ½ Web Ç°¶Ë
+        sharedState.broadcast('preview_code', code);
 
-    case 'apply_template': {
-      const code = previewStore.applyTemplate(args.templateId, args.customizations);
-      if (!code) return { success: false, error: 'æ¨¡æ¿ä¸å­˜åœ¨: ' + args.templateId };
-      broadcast('preview_code', code);
-      return { success: true, previewId: previewStore.getLatestId() };
-    }
+        return { success: true, previewId };
+      }
 
-    case 'get_screenshot': {
-      // MVP é˜¶æ®µè¿”å›žå ä½
-      return { imageBase64: '', note: 'æˆªå›¾åŠŸèƒ½å°†åœ¨åŽç»­ç‰ˆæœ¬å®žçŽ°' };
-    }
+      /* ---------- ¹¤¾ß 2: get_user_edits ---------- */
+      case 'get_user_edits': {
+        const edits = sharedState.getUserEdits();
+        return { modifications: edits };
+      }
 
-    default:
-      return { error: 'æœªçŸ¥å·¥å…·: ' + name };
-  }
+      /* ---------- ¹¤¾ß 3: get_templates ---------- */
+      case 'get_templates': {
+        const templates = previewStore.getTemplates(args.category);
+        return { templates };
+      }
+
+      /* ---------- ¹¤¾ß 4: apply_template ---------- */
+      case 'apply_template': {
+        const tpl = previewStore.getTemplateById(args.templateId);
+        if (!tpl) {
+          return { success: false, error: 'Ä£°å²»´æÔÚ: ' + args.templateId };
+        }
+        const code = Object.assign({}, tpl.code);
+        // Ó¦ÓÃ×Ô¶¨Òå¸²¸Ç
+        if (args.customizations) {
+          if (args.customizations.html) code.html = args.customizations.html;
+          if (args.customizations.css)  code.css  = args.customizations.css;
+          if (args.customizations.js)   code.js   = args.customizations.js;
+        }
+        const previewId = 'preview_' + crypto.randomUUID().slice(0, 8);
+        previewStore.save({ id: previewId, ...code });
+        sharedState.broadcast('preview_code', code);
+
+        return { success: true, previewId };
+      }
+
+      /* ---------- ¹¤¾ß 5: get_screenshot ---------- */
+      case 'get_screenshot': {
+        // MVP£ºÍ¨ÖªÇ°¶Ë½ØÍ¼£¬Ç°¶ËÍ¨¹ý WS ·µ»Ø base64
+        const width  = args.width  || 1280;
+        const height = args.height || 800;
+        const requestId = 'ss_' + Date.now();
+
+        // ·¢ËÍ½ØÍ¼ÇëÇóµ½Ç°¶Ë
+        sharedState.broadcast('screenshot_request', { requestId, width, height });
+
+        // ×¢²áÒ»´ÎÐÔ»Øµ÷µÈ´ýÇ°¶Ë·µ»Ø
+        return new Promise((resolve) => {
+          const timeout = setTimeout(() => {
+            sharedState.unregisterScreenshotCallback(requestId);
+            resolve({ imageBase64: '', note: '½ØÍ¼³¬Ê±£¨5s£©£¬ÇëÈ·ÈÏÇ°¶ËÒÑ´ò¿ªÔ¤ÀÀ' });
+          }, 5000);
+
+          sharedState.registerScreenshotCallback(requestId, (base64) => {
+            clearTimeout(timeout);
+            resolve({ imageBase64: base64, width, height });
+          });
+        });
+      }
+
+      default:
+        throw new Error('Î´Öª¹¤¾ß: ' + name);
+    }
+  };
 }
 
-module.exports = { toolDefinitions, handleToolCall };
+module.exports = { toolDefinitions, createToolHandler };
