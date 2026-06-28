@@ -1,4 +1,4 @@
-/* ============================================
+﻿/* ============================================
    全局样式、CSS 变量、基础布局
    ============================================ */
 
@@ -39,7 +39,7 @@
   --topbar-height: 48px;
   --panel-width: 380px;
   --modline-height: 180px;
-  --timeline-height: 80px;
+  --effectline-height: 80px;
 }
 
 /* Reset */
@@ -64,12 +64,12 @@ body {
 
   /* CSS Grid 四层布局 */
   display: grid;
-  grid-template-rows: var(--topbar-height) 1fr var(--modline-height) var(--timeline-height);
+  grid-template-rows: var(--topbar-height) 1fr var(--modline-height) var(--effectline-height);
   grid-template-areas:
     "topbar"
     "main"
     "modline"
-    "timeline";
+    "effectline";
 }
 
 /* 滚动条 */
